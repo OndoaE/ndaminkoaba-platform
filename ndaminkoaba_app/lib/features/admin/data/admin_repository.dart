@@ -102,18 +102,36 @@ class AdminRepository {
     await ApiClient.dio.patch('/courses/bulk-status', data: {'ids': ids, 'status': status});
   }
 
+  /// Every issued certificate, newest first. The endpoint is paginated, so keep
+  /// asking for the next page until the reported total has been collected.
   Future<List<AdminCertificate>> getCertificates() async {
-    final response = await ApiClient.dio.get(
-      '/certificates',
-      queryParameters: {'limit': 100},
-    );
+    final all = <AdminCertificate>[];
+    for (var page = 1; page <= 50; page++) {
+      final response = await ApiClient.dio.get(
+        '/certificates',
+        queryParameters: {'limit': 100, 'page': page},
+      );
 
+      final data = response.data as Map<String, dynamic>;
+      final body = (data['data'] ?? data) as Map<String, dynamic>;
+      final items = (body['items'] ?? []) as List;
+      all.addAll(
+        items.map((item) => AdminCertificate.fromJson(item as Map<String, dynamic>)),
+      );
+
+      final total = body['total'] as int? ?? all.length;
+      if (items.isEmpty || all.length >= total) break;
+    }
+    return all;
+  }
+
+  /// Creates the certificate's PDF on the server (an admin may do this for any
+  /// learner) and returns its address.
+  Future<String?> generateCertificatePdf(String certificateId) async {
+    final response = await ApiClient.dio.post('/certificates/$certificateId/generate-pdf');
     final data = response.data as Map<String, dynamic>;
-    final items = data['data']?['items'] ?? data['items'] ?? [];
-
-    return (items as List)
-        .map((item) => AdminCertificate.fromJson(item as Map<String, dynamic>))
-        .toList();
+    final cert = (data['data'] ?? data) as Map<String, dynamic>;
+    return cert['pdfUrl'] as String?;
   }
 
   /// Paginated audit trail of admin/teacher actions across every shared

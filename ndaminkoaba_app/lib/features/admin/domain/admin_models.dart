@@ -177,17 +177,21 @@ class AdminCertificate {
   final String id;
   final String certificateCode;
   final String learnerName;
+  final String learnerEmail;
   final String courseTitle;
   final String level;
   final DateTime issuedAt;
+  final String? pdfUrl;
 
   const AdminCertificate({
     required this.id,
     required this.certificateCode,
     required this.learnerName,
+    this.learnerEmail = '',
     required this.courseTitle,
     required this.level,
     required this.issuedAt,
+    this.pdfUrl,
   });
 
   factory AdminCertificate.fromJson(Map<String, dynamic> json) {
@@ -198,9 +202,11 @@ class AdminCertificate {
       id: json['id'] ?? '',
       certificateCode: json['certificateCode'] ?? '',
       learnerName: user?['fullName'] ?? '',
+      learnerEmail: user?['email'] ?? '',
       courseTitle: course?['title'] ?? '',
       level: (course?['level'] ?? '').toString(),
       issuedAt: DateTime.tryParse(json['issuedAt'] ?? '') ?? DateTime.now(),
+      pdfUrl: json['pdfUrl'] as String?,
     );
   }
 }
