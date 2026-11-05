@@ -212,12 +212,17 @@ export class UsersService {
     // An empty phone clears it; leaving it out leaves it as it is.
     const phone = dto.phone === undefined ? undefined : dto.phone.trim() || null;
 
+    // An admin-set password replaces the current one (works for accounts that
+    // only ever signed in with Google too).
+    const passwordHash = dto.password ? await bcrypt.hash(dto.password, 10) : undefined;
+
     return this.prisma.user.update({
       where: { id },
       data: {
         fullName,
         email,
         phone,
+        passwordHash,
         role: dto.role,
         isActive: dto.isActive,
       },

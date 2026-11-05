@@ -1,5 +1,8 @@
+import 'dart:math';
+
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/network/api_error.dart';
@@ -62,7 +65,7 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
   }
 
   Future<void> editUser(AdminUser user) async {
-    final saved = await showDialog<bool>(
+    final result = await showDialog<_EditResult>(
       context: context,
       builder: (_) => _EditUserDialog(
         user: user,
@@ -70,9 +73,15 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
         repository: repository,
       ),
     );
-    if (saved != true || !mounted) return;
+    if (result == null || !mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Profile updated.')),
+      SnackBar(
+        content: Text(
+          result == _EditResult.profileAndPassword
+              ? 'Profile updated and password reset.'
+              : 'Profile updated.',
+        ),
+      ),
     );
     load();
   }
@@ -365,8 +374,11 @@ class _UserRow extends StatelessWidget {
   }
 }
 
-/// Form an admin uses to correct a user's profile: name, e-mail, phone and role.
-/// Deactivating and deleting stay in the row menu.
+enum _EditResult { profile, profileAndPassword }
+
+/// Form an admin uses to correct a user's profile: name, e-mail, phone and role,
+/// and optionally to set a new password for them. Deactivating and deleting stay
+/// in the row menu.
 class _EditUserDialog extends StatefulWidget {
   const _EditUserDialog({
     required this.user,
@@ -387,8 +399,10 @@ class _EditUserDialogState extends State<_EditUserDialog> {
   late final TextEditingController nameController;
   late final TextEditingController emailController;
   late final TextEditingController phoneController;
+  final passwordController = TextEditingController();
   late String role;
   bool isSaving = false;
+  bool showPassword = false;
   String? errorMessage;
 
   @override
@@ -405,7 +419,38 @@ class _EditUserDialogState extends State<_EditUserDialog> {
     nameController.dispose();
     emailController.dispose();
     phoneController.dispose();
+    passwordController.dispose();
     super.dispose();
+  }
+
+  /// A random 12-character password with letters and digits, avoiding look-alike
+  /// characters (0/O, 1/l/I) so it can be read out or typed without mistakes.
+  String _generatePassword() {
+    const letters = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ';
+    const digits = '23456789';
+    final random = Random.secure();
+    final chars = <String>[
+      letters[random.nextInt(letters.length)],
+      digits[random.nextInt(digits.length)],
+      for (var i = 0; i < 10; i++) (letters + digits)[random.nextInt(letters.length + digits.length)],
+    ]..shuffle(random);
+    return chars.join();
+  }
+
+  void generatePassword() {
+    setState(() {
+      passwordController.text = _generatePassword();
+      showPassword = true;
+    });
+  }
+
+  Future<void> copyPassword() async {
+    if (passwordController.text.isEmpty) return;
+    await Clipboard.setData(ClipboardData(text: passwordController.text));
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Password copied.')),
+    );
   }
 
   Future<void> save() async {
@@ -421,9 +466,12 @@ class _EditUserDialogState extends State<_EditUserDialog> {
         email: emailController.text.trim(),
         phone: phoneController.text.trim(),
         role: role,
+        newPassword: passwordController.text,
       );
       if (!mounted) return;
-      Navigator.of(context).pop(true);
+      Navigator.of(context).pop(
+        passwordController.text.isEmpty ? _EditResult.profile : _EditResult.profileAndPassword,
+      );
     } on DioException catch (e) {
       if (!mounted) return;
       setState(() {
@@ -490,6 +538,49 @@ class _EditUserDialogState extends State<_EditUserDialog> {
                   ],
                   onChanged: widget.isSelf ? null : (v) => setState(() => role = v ?? role),
                 ),
+                const SizedBox(height: AppSpacing.lg),
+                Text('Reset password', style: AppTypography.title.copyWith(fontSize: 15)),
+                const SizedBox(height: AppSpacing.xs),
+                TextFormField(
+                  controller: passwordController,
+                  obscureText: !showPassword,
+                  enableSuggestions: false,
+                  autocorrect: false,
+                  decoration: InputDecoration(
+                    labelText: 'New password (optional)',
+                    helperText: 'Leave empty to keep the current password.',
+                    helperMaxLines: 2,
+                    suffixIcon: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        IconButton(
+                          tooltip: showPassword ? 'Hide' : 'Show',
+                          icon: Icon(showPassword ? Icons.visibility_off : Icons.visibility),
+                          onPressed: () => setState(() => showPassword = !showPassword),
+                        ),
+                        IconButton(
+                          tooltip: 'Copy',
+                          icon: const Icon(Icons.copy),
+                          onPressed: copyPassword,
+                        ),
+                      ],
+                    ),
+                  ),
+                  validator: (v) {
+                    final value = v ?? '';
+                    if (value.isEmpty) return null;
+                    final ok = value.length >= 8 && RegExp(r'[A-Za-z]').hasMatch(value) && RegExp(r'\d').hasMatch(value);
+                    return ok ? null : 'At least 8 characters, with a letter and a number';
+                  },
+                ),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton.icon(
+                    onPressed: generatePassword,
+                    icon: const Icon(Icons.autorenew, size: 18),
+                    label: const Text('Generate a password'),
+                  ),
+                ),
                 if (errorMessage != null) ...[
                   const SizedBox(height: AppSpacing.md),
                   Text(errorMessage!, style: TextStyle(color: AppColors.error)),
@@ -501,7 +592,7 @@ class _EditUserDialogState extends State<_EditUserDialog> {
       ),
       actions: [
         TextButton(
-          onPressed: isSaving ? null : () => Navigator.of(context).pop(false),
+          onPressed: isSaving ? null : () => Navigator.of(context).pop(),
           child: const Text('Cancel'),
         ),
         FilledButton(

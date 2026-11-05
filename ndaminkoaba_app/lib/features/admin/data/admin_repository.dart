@@ -43,18 +43,21 @@ class AdminRepository {
   }
 
   /// Saves an admin's edit of a user's profile (name, e-mail, phone, role).
+  /// A non-empty [newPassword] also resets the user's password.
   Future<void> updateUser(
     String userId, {
     required String fullName,
     required String email,
     required String phone,
     required String role,
+    String? newPassword,
   }) async {
     await ApiClient.dio.patch('/users/$userId', data: {
       'fullName': fullName,
       'email': email,
       'phone': phone,
       'role': role,
+      if (newPassword != null && newPassword.isNotEmpty) 'password': newPassword,
     });
   }
 
