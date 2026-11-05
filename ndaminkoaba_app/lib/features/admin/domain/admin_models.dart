@@ -110,6 +110,7 @@ class AdminUser {
   final String email;
   final String role;
   final bool isActive;
+  final String phone;
 
   const AdminUser({
     required this.id,
@@ -117,6 +118,7 @@ class AdminUser {
     required this.email,
     required this.role,
     required this.isActive,
+    this.phone = '',
   });
 
   factory AdminUser.fromJson(Map<String, dynamic> json) {
@@ -126,6 +128,7 @@ class AdminUser {
       email: json['email'] ?? '',
       role: (json['role'] ?? '').toString(),
       isActive: json['isActive'] ?? true,
+      phone: json['phone'] ?? '',
     );
   }
 }

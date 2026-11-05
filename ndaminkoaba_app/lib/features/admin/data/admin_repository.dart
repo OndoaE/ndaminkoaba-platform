@@ -42,6 +42,22 @@ class AdminRepository {
     });
   }
 
+  /// Saves an admin's edit of a user's profile (name, e-mail, phone, role).
+  Future<void> updateUser(
+    String userId, {
+    required String fullName,
+    required String email,
+    required String phone,
+    required String role,
+  }) async {
+    await ApiClient.dio.patch('/users/$userId', data: {
+      'fullName': fullName,
+      'email': email,
+      'phone': phone,
+      'role': role,
+    });
+  }
+
   Future<void> setUserActive(String userId, bool isActive) async {
     await ApiClient.dio.patch('/users/$userId', data: {'isActive': isActive});
   }
@@ -123,15 +139,6 @@ class AdminRepository {
       if (items.isEmpty || all.length >= total) break;
     }
     return all;
-  }
-
-  /// Creates the certificate's PDF on the server (an admin may do this for any
-  /// learner) and returns its address.
-  Future<String?> generateCertificatePdf(String certificateId) async {
-    final response = await ApiClient.dio.post('/certificates/$certificateId/generate-pdf');
-    final data = response.data as Map<String, dynamic>;
-    final cert = (data['data'] ?? data) as Map<String, dynamic>;
-    return cert['pdfUrl'] as String?;
   }
 
   /// Paginated audit trail of admin/teacher actions across every shared

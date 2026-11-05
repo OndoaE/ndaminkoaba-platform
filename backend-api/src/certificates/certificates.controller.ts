@@ -6,9 +6,12 @@ import {
   Param,
   Post,
   Query,
+  Res,
   UseGuards,
 } from '@nestjs/common';
+import { Throttle } from '@nestjs/throttler';
 import { UserRole } from '@prisma/client';
+import type { Response } from 'express';
 
 import { JwtAuthGuard } from '../auth/guards/jwt-auth/jwt-auth.guard';
 import { RolesGuard } from '../auth/guards/roles/roles.guard';
@@ -54,6 +57,23 @@ export class CertificatesController {
   @Get('verify/:certificateCode')
   verify(@Param('certificateCode') certificateCode: string) {
     return this.certificatesService.verifyCertificate(certificateCode);
+  }
+
+  // Public, like /verify/:code: the code is the credential, and the PDF only
+  // shows what the verification response already shows. Throttled harder than
+  // the global limit because a missing file is rebuilt on request.
+  @Get('verify/:certificateCode/pdf')
+  @Throttle({ default: { limit: 20, ttl: 60000 } })
+  async downloadPdf(
+    @Param('certificateCode') certificateCode: string,
+    @Res() res: Response,
+  ) {
+    const { filePath, fileName } =
+      await this.certificatesService.getPdfFileForCode(certificateCode);
+
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', `inline; filename="${fileName}"`);
+    res.sendFile(filePath);
   }
 
   @Get(':id')

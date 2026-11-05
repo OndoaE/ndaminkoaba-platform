@@ -21,6 +21,21 @@ class AppConfig {
     return '$origin$pathOrUrl';
   }
 
+  /// Public address of the web app. Certificate verification links point here so
+  /// that a person who scans a certificate's QR code, or is sent the link, lands
+  /// on a readable page instead of raw JSON.
+  static const webAppUrl = 'https://app.ndaminkoaba.com';
+
+  /// Readable verification page for a certificate code.
+  static String verificationPageUrl(String code) =>
+      '$webAppUrl/verify/${Uri.encodeComponent(code)}';
+
+  /// The certificate's PDF. The server rebuilds the file if it is missing, so
+  /// this keeps working even for certificates issued before media storage was
+  /// persistent. No sign-in is needed, which lets it open in a new browser tab.
+  static String certificatePdfUrl(String code) =>
+      '$baseUrl/certificates/verify/${Uri.encodeComponent(code)}/pdf';
+
   static const appName = "NdaMinkoaba";
 
   /// Web/Android/iOS OAuth Client ID from Google Cloud Console. Only the Web

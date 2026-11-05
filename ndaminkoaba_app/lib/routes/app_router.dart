@@ -45,6 +45,7 @@ import '../features/books/presentation/book_reader_screen.dart';
 import '../features/books/presentation/books_screen.dart';
 import '../features/certificates/presentation/certificate_detail_screen.dart';
 import '../features/certificates/presentation/certificates_screen.dart';
+import '../features/certificates/presentation/verify_certificate_screen.dart';
 import '../features/courses/presentation/courses_screen.dart';
 import '../features/courses/presentation/course_detail_screen.dart';
 import '../features/dashboard/presentation/dashboard_screen.dart';
@@ -198,6 +199,12 @@ final appRouter = GoRouter(
       },
     ),
     GoRoute(path: '/nnanga', builder: (context, state) => const NnangaScreen()),
+    // Public: where a certificate's QR code and verification link lead.
+    GoRoute(
+      path: '/verify/:code',
+      builder: (context, state) =>
+          VerifyCertificateScreen(code: state.pathParameters['code']!),
+    ),
     GoRoute(
       path: '/certificates',
       builder: (context, state) => const CertificatesScreen(),

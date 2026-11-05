@@ -61,6 +61,22 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
     }
   }
 
+  Future<void> editUser(AdminUser user) async {
+    final saved = await showDialog<bool>(
+      context: context,
+      builder: (_) => _EditUserDialog(
+        user: user,
+        isSelf: user.id == currentUserId,
+        repository: repository,
+      ),
+    );
+    if (saved != true || !mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Profile updated.')),
+    );
+    load();
+  }
+
   Future<void> toggleActive(AdminUser user) async {
     try {
       await repository.setUserActive(user.id, !user.isActive);
@@ -179,6 +195,7 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
               itemBuilder: (context, index) => _UserRow(
                 user: users[index],
                 isSelf: users[index].id == currentUserId,
+                onEdit: editUser,
                 onToggleActive: toggleActive,
                 onSetRole: setRole,
                 onDelete: deleteUser,
@@ -194,6 +211,7 @@ class _UserRow extends StatelessWidget {
   const _UserRow({
     required this.user,
     required this.isSelf,
+    required this.onEdit,
     required this.onToggleActive,
     required this.onSetRole,
     required this.onDelete,
@@ -201,6 +219,7 @@ class _UserRow extends StatelessWidget {
 
   final AdminUser user;
   final bool isSelf;
+  final void Function(AdminUser) onEdit;
   final void Function(AdminUser) onToggleActive;
   final void Function(AdminUser, String) onSetRole;
   final void Function(AdminUser) onDelete;
@@ -296,7 +315,9 @@ class _UserRow extends StatelessWidget {
           ),
           PopupMenuButton<String>(
             onSelected: (value) {
-              if (value == 'toggle') {
+              if (value == 'edit') {
+                onEdit(user);
+              } else if (value == 'toggle') {
                 onToggleActive(user);
               } else if (value == 'delete') {
                 onDelete(user);
@@ -305,6 +326,7 @@ class _UserRow extends StatelessWidget {
               }
             },
             itemBuilder: (context) => [
+              const PopupMenuItem(value: 'edit', child: Text('Edit profile')),
               if (!isSelf)
                 PopupMenuItem(
                   value: 'toggle',
@@ -339,6 +361,156 @@ class _UserRow extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Form an admin uses to correct a user's profile: name, e-mail, phone and role.
+/// Deactivating and deleting stay in the row menu.
+class _EditUserDialog extends StatefulWidget {
+  const _EditUserDialog({
+    required this.user,
+    required this.isSelf,
+    required this.repository,
+  });
+
+  final AdminUser user;
+  final bool isSelf;
+  final AdminRepository repository;
+
+  @override
+  State<_EditUserDialog> createState() => _EditUserDialogState();
+}
+
+class _EditUserDialogState extends State<_EditUserDialog> {
+  final formKey = GlobalKey<FormState>();
+  late final TextEditingController nameController;
+  late final TextEditingController emailController;
+  late final TextEditingController phoneController;
+  late String role;
+  bool isSaving = false;
+  String? errorMessage;
+
+  @override
+  void initState() {
+    super.initState();
+    nameController = TextEditingController(text: widget.user.fullName);
+    emailController = TextEditingController(text: widget.user.email);
+    phoneController = TextEditingController(text: widget.user.phone);
+    role = widget.user.role;
+  }
+
+  @override
+  void dispose() {
+    nameController.dispose();
+    emailController.dispose();
+    phoneController.dispose();
+    super.dispose();
+  }
+
+  Future<void> save() async {
+    if (!(formKey.currentState?.validate() ?? false)) return;
+    setState(() {
+      isSaving = true;
+      errorMessage = null;
+    });
+    try {
+      await widget.repository.updateUser(
+        widget.user.id,
+        fullName: nameController.text.trim(),
+        email: emailController.text.trim(),
+        phone: phoneController.text.trim(),
+        role: role,
+      );
+      if (!mounted) return;
+      Navigator.of(context).pop(true);
+    } on DioException catch (e) {
+      if (!mounted) return;
+      setState(() {
+        isSaving = false;
+        errorMessage = extractErrorMessage(e, fallback: 'Could not save the profile. Please try again.');
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        isSaving = false;
+        errorMessage = 'Could not save the profile. Please try again.';
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Edit profile'),
+      content: SizedBox(
+        width: 420,
+        child: Form(
+          key: formKey,
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                TextFormField(
+                  controller: nameController,
+                  textCapitalization: TextCapitalization.words,
+                  decoration: const InputDecoration(labelText: 'Full name'),
+                  validator: (v) => (v == null || v.trim().isEmpty) ? 'Enter a name' : null,
+                ),
+                const SizedBox(height: AppSpacing.md),
+                TextFormField(
+                  controller: emailController,
+                  keyboardType: TextInputType.emailAddress,
+                  decoration: const InputDecoration(labelText: 'E-mail'),
+                  validator: (v) {
+                    final value = v?.trim() ?? '';
+                    return RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(value)
+                        ? null
+                        : 'Enter a valid e-mail address';
+                  },
+                ),
+                const SizedBox(height: AppSpacing.md),
+                TextFormField(
+                  controller: phoneController,
+                  keyboardType: TextInputType.phone,
+                  decoration: const InputDecoration(labelText: 'Phone (optional)'),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                DropdownButtonFormField<String>(
+                  initialValue: role,
+                  decoration: InputDecoration(
+                    labelText: 'Role',
+                    helperText: widget.isSelf ? 'You cannot change your own role.' : null,
+                  ),
+                  items: const [
+                    DropdownMenuItem(value: 'LEARNER', child: Text('Learner')),
+                    DropdownMenuItem(value: 'TEACHER', child: Text('Teacher')),
+                    DropdownMenuItem(value: 'ADMIN', child: Text('Admin')),
+                  ],
+                  onChanged: widget.isSelf ? null : (v) => setState(() => role = v ?? role),
+                ),
+                if (errorMessage != null) ...[
+                  const SizedBox(height: AppSpacing.md),
+                  Text(errorMessage!, style: TextStyle(color: AppColors.error)),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: isSaving ? null : () => Navigator.of(context).pop(false),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          onPressed: isSaving ? null : save,
+          child: isSaving
+              ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+              : const Text('Save'),
+        ),
+      ],
     );
   }
 }

@@ -32,6 +32,18 @@ async function bootstrap() {
   app.use(json({ limit: '25mb' }));
   app.use(urlencoded({ limit: '25mb', extended: true }));
 
+  // The QR code on every certificate PDF encodes /api/certificates/verify/<code>,
+  // which answers with JSON. A person scanning it with a phone camera arrives in a
+  // browser, so browsers (Accept: text/html) are sent to the readable verification
+  // page of the web app; the app and other API clients keep getting JSON.
+  const webAppUrl = (process.env.WEB_APP_URL || 'https://app.ndaminkoaba.com').replace(/\/$/, '');
+  app.use('/api/certificates/verify', (req, res, next) => {
+    if (req.method !== 'GET' || req.accepts(['json', 'html']) !== 'html') return next();
+    const code = req.path.replace(/^\/+|\/+$/g, '');
+    if (!code || code.includes('/')) return next();
+    res.redirect(302, `${webAppUrl}/verify/${encodeURIComponent(code)}`);
+  });
+
   // Exposed so browser-side PDF/EPUB viewers (which read these headers via
   // JS to drive ranged/partial fetches) can see them on cross-origin
   // /uploads responses — the CORS-safelisted header set doesn't include

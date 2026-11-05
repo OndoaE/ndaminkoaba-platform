@@ -52,7 +52,6 @@ class _CertificateDetailScreenState
   Certificate? certificate;
   bool isLoading = true;
   bool hasError = false;
-  bool isGenerating = false;
 
   @override
   void initState() {
@@ -84,29 +83,15 @@ class _CertificateDetailScreenState
     }
   }
 
-  Future<void> generatePdf() async {
-    setState(() => isGenerating = true);
-    try {
-      final updated = await repository.generatePdf(widget.certificateId);
-      if (!mounted) return;
-      setState(() {
-        certificate = updated;
-        isGenerating = false;
-      });
-    } catch (_) {
-      if (!mounted) return;
-      setState(() => isGenerating = false);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AppLocalizations.of(context).generatePdfError)),
-      );
-    }
-  }
-
+  // The server rebuilds the PDF when the stored file is missing, so the same
+  // address works for every certificate and no "generate" step is needed.
   Future<void> openPdf() async {
-    final url = certificate?.pdfUrl;
-    if (url == null) return;
-    final uri = Uri.parse(AppConfig.resolveUrl(url));
-    await launchUrl(uri, mode: LaunchMode.externalApplication);
+    final code = certificate?.certificateCode;
+    if (code == null) return;
+    await launchUrl(
+      Uri.parse(AppConfig.certificatePdfUrl(code)),
+      mode: LaunchMode.externalApplication,
+    );
   }
 
   @override
@@ -253,19 +238,11 @@ class _CertificateDetailScreenState
                     ),
                   ),
                   const SizedBox(height: AppSpacing.xl),
-                  if (cert.pdfUrl == null)
-                    PrimaryButton(
-                      label: l10n.generatePdfButton,
-                      icon: Icons.picture_as_pdf,
-                      isLoading: isGenerating,
-                      onPressed: generatePdf,
-                    )
-                  else
-                    PrimaryButton(
-                      label: l10n.viewDownloadPdfButton,
-                      icon: Icons.download,
-                      onPressed: openPdf,
-                    ),
+                  PrimaryButton(
+                    label: l10n.viewDownloadPdfButton,
+                    icon: Icons.download,
+                    onPressed: openPdf,
+                  ),
                 ],
               ),
             ));

@@ -6,8 +6,10 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { Prisma, UserRole } from '@prisma/client';
+import * as fs from 'fs';
 
 import { PrismaService } from '../prisma/prisma.service';
+import { resolveUploadPath } from './certificate-files';
 import { ICurrentUser } from '../common/interfaces/current-user.interface';
 import { CreateCertificateDto } from './dto/create-certificate.dto/create-certificate.dto';
 import { QueryCertificateDto } from './dto/query-certificate.dto/query-certificate.dto';
@@ -252,6 +254,36 @@ async verifyCertificate(certificateCode: string) {
         'You do not have access to this certificate.',
       );
     }
+  }
+
+  /**
+   * The PDF for a certificate code, rebuilt on the spot when the stored file is
+   * gone. A certificate's PDF is fully determined by its database record, and
+   * files written before media storage was persistent (or lost on a redeploy)
+   * would otherwise leave a dead link behind.
+   */
+  async getPdfFileForCode(certificateCode: string) {
+    const certificate = await this.prisma.certificate.findUnique({
+      where: { certificateCode },
+      select: { id: true, certificateCode: true, pdfUrl: true },
+    });
+
+    if (!certificate) {
+      throw new NotFoundException('Certificate not found or invalid.');
+    }
+
+    let filePath = certificate.pdfUrl ? resolveUploadPath(certificate.pdfUrl) : null;
+
+    if (!filePath || !fs.existsSync(filePath)) {
+      const rebuilt = await this.generatePdf(certificate.id);
+      filePath = rebuilt.pdfUrl ? resolveUploadPath(rebuilt.pdfUrl) : null;
+    }
+
+    if (!filePath || !fs.existsSync(filePath)) {
+      throw new NotFoundException('The certificate PDF could not be produced.');
+    }
+
+    return { filePath, fileName: `${certificate.certificateCode}.pdf` };
   }
 
   async findOneForUser(id: string, currentUser: ICurrentUser) {

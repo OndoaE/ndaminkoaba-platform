@@ -20,6 +20,7 @@ const SAFE_USER_SELECT = {
   email: true,
   role: true,
   isActive: true,
+  phone: true,
   profileImage: true,
   lastLogin: true,
   createdAt: true,
@@ -190,12 +191,33 @@ export class UsersService {
   }
 
   async adminUpdate(id: string, dto: AdminUpdateUserDto) {
-    await this.findSafeById(id);
+    const current = await this.findSafeById(id);
+
+    const fullName = dto.fullName?.trim();
+    if (dto.fullName !== undefined && !fullName) {
+      throw new BadRequestException('Full name cannot be empty.');
+    }
+
+    let email: string | undefined;
+    if (dto.email !== undefined) {
+      email = normalizeEmail(dto.email);
+      if (email !== current.email) {
+        const taken = await this.findByEmail(email);
+        if (taken && taken.id !== id) {
+          throw new BadRequestException('Email already exists.');
+        }
+      }
+    }
+
+    // An empty phone clears it; leaving it out leaves it as it is.
+    const phone = dto.phone === undefined ? undefined : dto.phone.trim() || null;
 
     return this.prisma.user.update({
       where: { id },
       data: {
-        fullName: dto.fullName,
+        fullName,
+        email,
+        phone,
         role: dto.role,
         isActive: dto.isActive,
       },

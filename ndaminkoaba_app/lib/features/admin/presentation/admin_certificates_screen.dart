@@ -224,41 +224,24 @@ class _CertificatePreviewDialog extends StatefulWidget {
 }
 
 class _CertificatePreviewDialogState extends State<_CertificatePreviewDialog> {
-  String? pdfUrl;
-  bool isGenerating = false;
-
-  @override
-  void initState() {
-    super.initState();
-    pdfUrl = widget.certificate.pdfUrl;
-  }
-
-  Future<void> generatePdf() async {
-    setState(() => isGenerating = true);
-    try {
-      final url = await widget.repository.generateCertificatePdf(widget.certificate.id);
-      if (!mounted) return;
-      setState(() {
-        pdfUrl = url;
-        isGenerating = false;
-      });
-    } catch (_) {
-      if (!mounted) return;
-      setState(() => isGenerating = false);
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Could not generate the PDF. Please try again.')),
-      );
-    }
-  }
-
+  // The server rebuilds the PDF on request when the stored file is missing, so
+  // there is nothing to generate first: the address always works.
   Future<void> openPdf() async {
-    final url = pdfUrl;
-    if (url == null) return;
-    await launchUrl(Uri.parse(AppConfig.resolveUrl(url)), mode: LaunchMode.externalApplication);
+    await launchUrl(
+      Uri.parse(AppConfig.certificatePdfUrl(widget.certificate.certificateCode)),
+      mode: LaunchMode.externalApplication,
+    );
+  }
+
+  Future<void> openVerificationPage() async {
+    await launchUrl(
+      Uri.parse(AppConfig.verificationPageUrl(widget.certificate.certificateCode)),
+      mode: LaunchMode.externalApplication,
+    );
   }
 
   Future<void> copyVerificationLink() async {
-    final link = '${AppConfig.baseUrl}/certificates/verify/${widget.certificate.certificateCode}';
+    final link = AppConfig.verificationPageUrl(widget.certificate.certificateCode);
     await Clipboard.setData(ClipboardData(text: link));
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
@@ -354,26 +337,27 @@ class _CertificatePreviewDialogState extends State<_CertificatePreviewDialog> {
                 ),
               ),
               const SizedBox(height: AppSpacing.lg),
-              if (pdfUrl == null)
-                PrimaryButton(
-                  label: 'Generate PDF',
-                  icon: Icons.picture_as_pdf,
-                  isLoading: isGenerating,
-                  onPressed: generatePdf,
-                )
-              else
-                PrimaryButton(
-                  label: 'Open PDF',
-                  icon: Icons.open_in_new,
-                  onPressed: openPdf,
-                ),
+              PrimaryButton(
+                label: 'Open PDF',
+                icon: Icons.picture_as_pdf,
+                onPressed: openPdf,
+              ),
               const SizedBox(height: AppSpacing.sm),
-              Center(
-                child: TextButton.icon(
-                  onPressed: copyVerificationLink,
-                  icon: const Icon(Icons.link),
-                  label: const Text('Copy verification link'),
-                ),
+              Wrap(
+                alignment: WrapAlignment.center,
+                spacing: AppSpacing.sm,
+                children: [
+                  TextButton.icon(
+                    onPressed: openVerificationPage,
+                    icon: const Icon(Icons.verified_outlined),
+                    label: const Text('Open verification page'),
+                  ),
+                  TextButton.icon(
+                    onPressed: copyVerificationLink,
+                    icon: const Icon(Icons.link),
+                    label: const Text('Copy verification link'),
+                  ),
+                ],
               ),
             ],
           ),
