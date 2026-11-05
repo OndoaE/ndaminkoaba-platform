@@ -33,8 +33,13 @@ export class NotificationsController {
     @CurrentUser() currentUser: ICurrentUser,
     @Query() query: QueryNotificationDto,
   ) {
+    // The list is the caller's own notifications. The app never asks for anyone
+    // else's, so a teacher or administrator who omits userId must not receive
+    // every user's notifications; only an administrator can name another user.
     const userId =
-      currentUser.role === UserRole.LEARNER ? currentUser.userId : query.userId;
+      currentUser.role === UserRole.ADMIN
+        ? (query.userId ?? currentUser.userId)
+        : currentUser.userId;
 
     return this.notificationsService.findAll({ ...query, userId });
   }

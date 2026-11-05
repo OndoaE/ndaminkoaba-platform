@@ -228,10 +228,9 @@ export class NnangaService {
   async findOneForUser(id: string, currentUser: ICurrentUser) {
     const conversation = await this.findOne(id);
 
+    // Private chats: the owner and administrators only (not teachers).
     const isOwner = conversation.userId === currentUser.userId;
-    const isStaff =
-      currentUser.role === UserRole.ADMIN ||
-      currentUser.role === UserRole.TEACHER;
+    const isStaff = currentUser.role === UserRole.ADMIN;
 
     if (!isOwner && !isStaff) {
       throw new ForbiddenException('You do not have access to this record.');

@@ -42,8 +42,15 @@ export class NnangaController {
     @CurrentUser() currentUser: ICurrentUser,
     @Query() query: QueryNnangaChatDto,
   ) {
-    const userId =
-      currentUser.role === UserRole.LEARNER ? currentUser.userId : query.userId;
+    // A conversation is private. Everybody, teachers and administrators included,
+    // gets their own by default, which is what the chat screen asks for. Only an
+    // administrator can ask for someone else's (userId) or for everyone's
+    // (scope=all, used by the admin moderation screen).
+    let userId: string | undefined = currentUser.userId;
+    if (currentUser.role === UserRole.ADMIN) {
+      userId =
+        query.userId ?? (query.scope === 'all' ? undefined : currentUser.userId);
+    }
 
     return this.nnangaService.findAll({ ...query, userId });
   }

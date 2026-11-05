@@ -426,7 +426,9 @@ class KnowledgeRepository {
   }
 
   Future<List<NnangaConversation>> getRecentConversations() async {
-    final response = await ApiClient.dio.get('/nnanga/conversations', queryParameters: {'limit': 20});
+    // The moderation screen lists everybody's recent conversations; the server
+    // only honours scope=all for administrators.
+    final response = await ApiClient.dio.get('/nnanga/conversations', queryParameters: {'limit': 20, 'scope': 'all'});
     final data = response.data as Map<String, dynamic>;
     final items = data['data']?['items'] ?? data['items'] ?? [];
     return (items as List)
