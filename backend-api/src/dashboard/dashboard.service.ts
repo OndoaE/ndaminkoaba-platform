@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { LessonStatus, UserRole } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
+import { lessonWhere } from '../common/lesson-visibility/lesson-visibility';
 
 @Injectable()
 export class DashboardService {
@@ -194,7 +195,7 @@ export class DashboardService {
     return series;
   }
 
-  async getLearnerDashboard(userId: string) {
+  async getLearnerDashboard(userId: string, limited = false) {
     const [
       bookmarks,
       progress,
@@ -208,6 +209,7 @@ export class DashboardService {
         where: {
           userId,
           completed: true,
+          ...(limited ? { lesson: lessonWhere(true) } : {}),
         },
       }),
       this.prisma.certificate.count({

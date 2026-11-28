@@ -10,6 +10,7 @@ import { BulkStatusCourseDto } from './dto/bulk-status-course.dto';
 import { CreateCourseDto } from './dto/create-course.dto/create-course.dto';
 import { QueryCourseDto } from './dto/query-course.dto/query-course.dto';
 import { UpdateCourseDto } from './dto/update-course.dto/update-course.dto';
+import { courseWhere } from '../common/lesson-visibility/lesson-visibility';
 
 @Injectable()
 export class CoursesService {
@@ -46,7 +47,7 @@ export class CoursesService {
     });
   }
 
-  async findAll(query: QueryCourseDto) {
+  async findAll(query: QueryCourseDto, limited = false) {
     const {
       page = 1,
       limit = 10,
@@ -59,7 +60,8 @@ export class CoursesService {
 
     const skip = (page - 1) * limit;
 
-    const where: Prisma.CourseWhereInput = {};
+    // A course with nothing published is not offered to learners.
+    const where: Prisma.CourseWhereInput = { ...courseWhere(limited) };
 
     if (search) {
       where.OR = [

@@ -9,6 +9,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { CreateLessonImageDto } from './dto/create-lesson-image.dto/create-lesson-image.dto';
 import { QueryLessonImageDto } from './dto/query-lesson-image.dto/query-lesson-image.dto';
 import { UpdateLessonImageDto } from './dto/update-lesson-image.dto/update-lesson-image.dto';
+import { lessonWhere } from '../common/lesson-visibility/lesson-visibility';
 
 @Injectable()
 export class LessonImagesService {
@@ -26,11 +27,12 @@ export class LessonImagesService {
     return this.prisma.lessonImage.create({ data: dto });
   }
 
-  async findAll(query: QueryLessonImageDto) {
+  async findAll(query: QueryLessonImageDto, limited = false) {
     const { page = 1, limit = 10, lessonId } = query;
     const skip = (page - 1) * limit;
 
     const where: Prisma.LessonImageWhereInput = {};
+    if (limited) where.lesson = lessonWhere(true);
 
     if (lessonId) {
       where.lessonId = lessonId;
@@ -55,10 +57,16 @@ export class LessonImagesService {
     };
   }
 
-  async findOne(id: string) {
+  async findOne(id: string, limited = false) {
     const image = await this.prisma.lessonImage.findUnique({ where: { id } });
 
-    if (!image) {
+    if (
+      !image ||
+      (limited &&
+        !(await this.prisma.lesson.count({
+          where: { id: image.lessonId, ...lessonWhere(true) },
+        })))
+    ) {
       throw new NotFoundException('Lesson image not found.');
     }
 

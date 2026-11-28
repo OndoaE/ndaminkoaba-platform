@@ -21,14 +21,19 @@ import { BulkStatusLessonDto } from './dto/bulk-status-lesson.dto';
 import { CreateLessonDto } from './dto/create-lesson.dto/create-lesson.dto';
 import { QueryLessonDto } from './dto/query-lesson.dto/query-lesson.dto';
 import { UpdateLessonDto } from './dto/update-lesson.dto/update-lesson.dto';
+import { LimitedToPublished, OptionalJwtAuthGuard } from '../common/lesson-visibility/lesson-audience';
 
 @Controller('lessons')
 export class LessonsController {
   constructor(private readonly lessonsService: LessonsService) {}
 
   @Get()
-  findAll(@Query() query: QueryLessonDto) {
-    return this.lessonsService.findAll(query);
+  @UseGuards(OptionalJwtAuthGuard)
+  findAll(
+    @Query() query: QueryLessonDto,
+    @LimitedToPublished() limited: boolean,
+  ) {
+    return this.lessonsService.findAll(query, limited);
   }
 
   // Declared before the generic ':id' route so 'bulk-status' isn't matched
@@ -42,8 +47,12 @@ export class LessonsController {
   }
 
   @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.lessonsService.findOne(id);
+  @UseGuards(OptionalJwtAuthGuard)
+  findOne(
+    @Param('id') id: string,
+    @LimitedToPublished() limited: boolean,
+  ) {
+    return this.lessonsService.findOne(id, limited);
   }
 
   @Post()

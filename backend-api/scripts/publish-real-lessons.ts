@@ -3,7 +3,8 @@
  * PUBLISHED, leaving empty/placeholder lessons as they are.
  *
  * A lesson counts as "real" with the same rule the AI tutor uses
- * (hasRealText: at least 6 separate words of content).
+ * (hasRealText: at least 6 words that are not random typing). "Real" does not
+ * mean reviewed: have a speaker check lessons before you publish them.
  *
  * Your admin login is read from the environment so it never appears in a file
  * or a chat. The script only PREVIEWS unless --apply is passed.

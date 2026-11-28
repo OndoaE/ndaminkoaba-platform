@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 
 import { PrismaService } from '../prisma/prisma.service';
+import { lessonWhere, publishedOnlyEnabled } from '../common/lesson-visibility/lesson-visibility';
 
 /// Static, hand-written descriptive content about the platform itself
 /// (distinct from the real app CONTENT pulled live below) -- overview,
@@ -176,7 +177,8 @@ export class ChatbotKnowledgeService {
   }
 
   // ---------- Lessons ----------
-  // Deliberately NOT filtered by workflow status: that field exists for
+  // Filtered only when "published lessons only" is switched on. While it is
+  // off the export is deliberately NOT filtered by workflow status: that field exists for
   // the admin review pipeline, but the learner app renders a lesson's
   // content regardless of status (a disclosed, pre-existing gap) --
   // confirmed directly against production, where 0 of 87 lessons are
@@ -185,6 +187,7 @@ export class ChatbotKnowledgeService {
 
   async getLessons() {
     return this.prisma.lesson.findMany({
+      where: lessonWhere(publishedOnlyEnabled()),
       select: {
         title: true,
         summary: true,

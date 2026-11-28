@@ -23,6 +23,7 @@ import { QuizzesService } from './quizzes.service';
 import { CreateQuizDto } from './dto/create-quiz.dto/create-quiz.dto';
 import { QueryQuizDto } from './dto/query-quiz.dto/query-quiz.dto';
 import { UpdateQuizDto } from './dto/update-quiz.dto/update-quiz.dto';
+import { LimitedToPublished } from '../common/lesson-visibility/lesson-audience';
 
 @Controller('quizzes')
 @UseGuards(JwtAuthGuard)
@@ -33,8 +34,9 @@ export class QuizzesController {
   async findAll(
     @CurrentUser() currentUser: ICurrentUser,
     @Query() query: QueryQuizDto,
+    @LimitedToPublished() limited: boolean,
   ) {
-    const result = await this.quizzesService.findAll(query);
+    const result = await this.quizzesService.findAll(query, limited);
     return {
       ...result,
       items: result.items.map((quiz) => redactQuizAnswers(quiz, currentUser.role)),

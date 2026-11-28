@@ -21,6 +21,7 @@
     "test:e2e": "jest --config ./test/jest-e2e.json",
     "prisma:migrate": "prisma migrate deploy",
     "prisma:seed": "ts-node prisma/seed.ts",
+    "lessons:preview": "ts-node scripts/preview-published-only.ts",
     "tutor:check": "ts-node scripts/tutor-invention-check.ts"
   },
   "prisma": {

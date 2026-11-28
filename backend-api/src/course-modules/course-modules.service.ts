@@ -9,6 +9,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { CreateCourseModuleDto } from './dto/create-course-module.dto/create-course-module.dto';
 import { QueryCourseModuleDto } from './dto/query-course-module.dto/query-course-module.dto';
 import { UpdateCourseModuleDto } from './dto/update-course-module.dto/update-course-module.dto';
+import { lessonWhere } from '../common/lesson-visibility/lesson-visibility';
 
 @Injectable()
 export class CourseModulesService {
@@ -31,7 +32,7 @@ export class CourseModulesService {
     });
   }
 
-  async findAll(query: QueryCourseModuleDto) {
+  async findAll(query: QueryCourseModuleDto, limited = false) {
     const { page = 1, limit = 10, search, courseId, languageId } = query;
     const skip = (page - 1) * limit;
 
@@ -61,6 +62,8 @@ export class CourseModulesService {
     if (languageId) {
       where.course = { languageId };
     }
+
+    if (limited) where.lessons = { some: lessonWhere(true) };
 
     const [modules, total] = await Promise.all([
       this.prisma.courseModule.findMany({

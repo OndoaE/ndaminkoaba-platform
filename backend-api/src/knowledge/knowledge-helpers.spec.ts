@@ -14,6 +14,23 @@ describe('hasRealText', () => {
     expect(hasRealText('Short vowels')).toBe(false);
   });
 
+  it('rejects random typing that is broken into many chunks', () => {
+    expect(hasRealText('n,vn c; ;wcv ; w;,cv ;, w;,cv ;,w')).toBe(false);
+    expect(hasRealText('nbj kcvb nwc kjbj klw cvj')).toBe(false);
+  });
+
+  it('accepts charts of letters, with or without vowels', () => {
+    expect(hasRealText('**b d f g k l m n p s t v w y z**')).toBe(true);
+    expect(hasRealText('**dz kp mb mgb mv ndz ny ng ts nd**')).toBe(true);
+    expect(hasRealText('**aa ee \u0259\u0259 \u025B\u025B ii uu o \u0254\u0254**')).toBe(true);
+  });
+
+  it('accepts a table of words', () => {
+    expect(
+      hasRealText('| Consonant | Example | Meaning |\n| --- | --- | --- |\n| **b** | **bal** | to weed |'),
+    ).toBe(true);
+  });
+
   it('accepts a real sentence', () => {
     expect(hasRealText('In this lesson you will learn how to greet your elders politely.')).toBe(true);
   });

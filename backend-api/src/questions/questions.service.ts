@@ -9,6 +9,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { CreateQuestionDto } from './dto/create-question.dto/create-question.dto';
 import { QueryQuestionDto } from './dto/query-question.dto/query-question.dto';
 import { UpdateQuestionDto } from './dto/update-question.dto/update-question.dto';
+import { lessonWhere } from '../common/lesson-visibility/lesson-visibility';
 
 @Injectable()
 export class QuestionsService {
@@ -35,7 +36,7 @@ export class QuestionsService {
     });
   }
 
-  async findAll(query: QueryQuestionDto) {
+  async findAll(query: QueryQuestionDto, limited = false) {
     const { page = 1, limit = 10, search, quizId } = query;
     const skip = (page - 1) * limit;
 
@@ -49,6 +50,8 @@ export class QuestionsService {
     }
 
     if (quizId) where.quizId = quizId;
+
+    if (limited) where.quiz = { lesson: lessonWhere(true) };
 
     const [questions, total] = await Promise.all([
       this.prisma.question.findMany({
@@ -73,7 +76,16 @@ export class QuestionsService {
     };
   }
 
-  async findOne(id: string) {
+  async findOne(id: string, limited = false) {
+    if (
+      limited &&
+      !(await this.prisma.question.count({
+        where: { id, quiz: { lesson: lessonWhere(true) } },
+      }))
+    ) {
+      throw new NotFoundException('Question not found.');
+    }
+
     const question = await this.prisma.question.findUnique({
       where: { id },
       include: {

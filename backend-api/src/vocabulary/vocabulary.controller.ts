@@ -20,17 +20,20 @@ import { VocabularyService } from './vocabulary.service';
 import { CreateVocabularyDto } from './dto/create-vocabulary.dto/create-vocabulary.dto';
 import { QueryVocabularyDto } from './dto/query-vocabulary.dto/query-vocabulary.dto';
 import { UpdateVocabularyDto } from './dto/update-vocabulary.dto/update-vocabulary.dto';
+import { OptionalJwtAuthGuard } from '../common/lesson-visibility/lesson-audience';
 
 @Controller('vocabulary')
 export class VocabularyController {
   constructor(private readonly vocabularyService: VocabularyService) {}
 
   @Get()
+  @UseGuards(OptionalJwtAuthGuard)
   findAll(@Query() query: QueryVocabularyDto) {
     return this.vocabularyService.findAll(query);
   }
 
   @Get(':id')
+  @UseGuards(OptionalJwtAuthGuard)
   findOne(@Param('id') id: string) {
     return this.vocabularyService.findOne(id);
   }

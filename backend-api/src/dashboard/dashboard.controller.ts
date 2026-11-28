@@ -15,6 +15,7 @@ import { CurrentUser } from '../common/decorators/current-user.decorator';
 import type { ICurrentUser } from '../common/interfaces/current-user.interface';
 
 import { DashboardService } from './dashboard.service';
+import { LimitedToPublished } from '../common/lesson-visibility/lesson-audience';
 
 @Controller('dashboard')
 @UseGuards(JwtAuthGuard)
@@ -39,6 +40,7 @@ export class DashboardController {
   learnerDashboard(
     @CurrentUser() currentUser: ICurrentUser,
     @Param('userId') userId: string,
+    @LimitedToPublished() limited: boolean,
   ) {
     const isOwner = currentUser.userId === userId;
     const isStaff =
@@ -48,6 +50,6 @@ export class DashboardController {
       throw new ForbiddenException("You can only view your own dashboard.");
     }
 
-    return this.dashboardService.getLearnerDashboard(userId);
+    return this.dashboardService.getLearnerDashboard(userId, limited);
   }
 }

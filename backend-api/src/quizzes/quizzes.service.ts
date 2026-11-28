@@ -9,6 +9,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { CreateQuizDto } from './dto/create-quiz.dto/create-quiz.dto';
 import { QueryQuizDto } from './dto/query-quiz.dto/query-quiz.dto';
 import { UpdateQuizDto } from './dto/update-quiz.dto/update-quiz.dto';
+import { lessonWhere } from '../common/lesson-visibility/lesson-visibility';
 
 @Injectable()
 export class QuizzesService {
@@ -35,7 +36,7 @@ export class QuizzesService {
     });
   }
 
-  async findAll(query: QueryQuizDto) {
+  async findAll(query: QueryQuizDto, limited = false) {
     const { page = 1, limit = 10, search, lessonId, languageId } = query;
     const skip = (page - 1) * limit;
 
@@ -50,6 +51,7 @@ export class QuizzesService {
 
     if (lessonId) where.lessonId = lessonId;
     if (languageId) where.lesson = { module: { course: { languageId } } };
+    if (limited) where.lesson = { ...where.lesson, ...lessonWhere(true) } as Prisma.LessonWhereInput;
 
     const [quizzes, total] = await Promise.all([
       this.prisma.quiz.findMany({

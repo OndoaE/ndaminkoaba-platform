@@ -10,6 +10,7 @@ import { BulkStatusLessonDto } from './dto/bulk-status-lesson.dto';
 import { CreateLessonDto } from './dto/create-lesson.dto/create-lesson.dto';
 import { QueryLessonDto } from './dto/query-lesson.dto/query-lesson.dto';
 import { UpdateLessonDto } from './dto/update-lesson.dto/update-lesson.dto';
+import { lessonWhere } from '../common/lesson-visibility/lesson-visibility';
 
 @Injectable()
 export class LessonsService {
@@ -32,11 +33,11 @@ export class LessonsService {
     });
   }
 
-  async findAll(query: QueryLessonDto) {
+  async findAll(query: QueryLessonDto, limited = false) {
     const { page = 1, limit = 10, search, moduleId, courseId, languageId } = query;
     const skip = (page - 1) * limit;
 
-    const where: Prisma.LessonWhereInput = {};
+    const where: Prisma.LessonWhereInput = { ...lessonWhere(limited) };
 
     if (search) {
       where.OR = [
@@ -92,7 +93,7 @@ export class LessonsService {
     };
   }
 
-  async findOne(id: string) {
+  async findOne(id: string, limited = false) {
     const lesson = await this.prisma.lesson.findUnique({
       where: { id },
       include: {
@@ -103,7 +104,7 @@ export class LessonsService {
       },
     });
 
-    if (!lesson) {
+    if (!lesson || (limited && lesson.status !== 'PUBLISHED')) {
       throw new NotFoundException('Lesson not found.');
     }
 

@@ -9,6 +9,8 @@ import morgan from 'morgan';
 import { AppModule } from './app.module';
 import { HttpExceptionFilter } from './common/filters/http-exception.filter';
 import { ResponseInterceptor } from './common/interceptors/response.interceptor';
+import { PublishedLessonsInterceptor } from './common/lesson-visibility/published-lessons.interceptor';
+import { publishedOnlyEnabled } from './common/lesson-visibility/lesson-visibility';
 
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
@@ -82,7 +84,12 @@ async function bootstrap() {
   );
 
   app.useGlobalFilters(new HttpExceptionFilter());
-  app.useGlobalInterceptors(new ResponseInterceptor());
+  // The second one runs closer to the route, so it filters the plain result
+  // before it is wrapped. It does nothing unless LESSONS_PUBLISHED_ONLY=true.
+  app.useGlobalInterceptors(
+    new ResponseInterceptor(),
+    new PublishedLessonsInterceptor(),
+  );
 
   // Swagger UI publishes a full map of the API, so it is off in production
   // unless explicitly enabled (SWAGGER_ENABLED=true); on by default elsewhere.
@@ -115,6 +122,9 @@ async function bootstrap() {
   await app.listen(port);
 
   console.log(`NdaMinkoaba API running on http://localhost:${port}`);
+  console.log(
+    `Published lessons only: ${publishedOnlyEnabled() ? 'ON' : 'off'}`,
+  );
 }
 
 bootstrap();

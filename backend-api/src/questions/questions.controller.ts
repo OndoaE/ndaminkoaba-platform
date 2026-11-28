@@ -23,6 +23,7 @@ import { QuestionsService } from './questions.service';
 import { CreateQuestionDto } from './dto/create-question.dto/create-question.dto';
 import { QueryQuestionDto } from './dto/query-question.dto/query-question.dto';
 import { UpdateQuestionDto } from './dto/update-question.dto/update-question.dto';
+import { LimitedToPublished } from '../common/lesson-visibility/lesson-audience';
 
 @Controller('questions')
 @UseGuards(JwtAuthGuard)
@@ -33,8 +34,9 @@ export class QuestionsController {
   async findAll(
     @CurrentUser() currentUser: ICurrentUser,
     @Query() query: QueryQuestionDto,
+    @LimitedToPublished() limited: boolean,
   ) {
-    const result = await this.questionsService.findAll(query);
+    const result = await this.questionsService.findAll(query, limited);
     return {
       ...result,
       items: result.items.map((question) =>
@@ -47,8 +49,9 @@ export class QuestionsController {
   async findOne(
     @CurrentUser() currentUser: ICurrentUser,
     @Param('id') id: string,
+    @LimitedToPublished() limited: boolean,
   ) {
-    const question = await this.questionsService.findOne(id);
+    const question = await this.questionsService.findOne(id, limited);
     return redactQuestionAnswers(question, currentUser.role);
   }
 

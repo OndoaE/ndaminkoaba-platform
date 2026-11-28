@@ -19,19 +19,28 @@ import { LessonImagesService } from './lesson-images.service';
 import { CreateLessonImageDto } from './dto/create-lesson-image.dto/create-lesson-image.dto';
 import { QueryLessonImageDto } from './dto/query-lesson-image.dto/query-lesson-image.dto';
 import { UpdateLessonImageDto } from './dto/update-lesson-image.dto/update-lesson-image.dto';
+import { LimitedToPublished, OptionalJwtAuthGuard } from '../common/lesson-visibility/lesson-audience';
 
 @Controller('lesson-images')
 export class LessonImagesController {
   constructor(private readonly lessonImagesService: LessonImagesService) {}
 
   @Get()
-  findAll(@Query() query: QueryLessonImageDto) {
-    return this.lessonImagesService.findAll(query);
+  @UseGuards(OptionalJwtAuthGuard)
+  findAll(
+    @Query() query: QueryLessonImageDto,
+    @LimitedToPublished() limited: boolean,
+  ) {
+    return this.lessonImagesService.findAll(query, limited);
   }
 
   @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.lessonImagesService.findOne(id);
+  @UseGuards(OptionalJwtAuthGuard)
+  findOne(
+    @Param('id') id: string,
+    @LimitedToPublished() limited: boolean,
+  ) {
+    return this.lessonImagesService.findOne(id, limited);
   }
 
   @Post()

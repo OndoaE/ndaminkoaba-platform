@@ -12,6 +12,8 @@ import { ICurrentUser } from '../common/interfaces/current-user.interface';
 import { CreateEnrollmentDto } from './dto/create-enrollment.dto/create-enrollment.dto';
 import { QueryEnrollmentDto } from './dto/query-enrollment.dto/query-enrollment.dto';
 import { UpdateEnrollmentDto } from './dto/update-enrollment.dto/update-enrollment.dto';
+import { summariseEnrollment, EnrollmentForProgress } from './enrollment-progress';
+import { courseWhere, lessonWhere } from '../common/lesson-visibility/lesson-visibility';
 
 @Injectable()
 export class EnrollmentsService {
@@ -72,11 +74,12 @@ export class EnrollmentsService {
     });
   }
 
-  async findAll(query: QueryEnrollmentDto) {
+  async findAll(query: QueryEnrollmentDto, limited = false) {
     const { page = 1, limit = 10, userId, courseId } = query;
     const skip = (page - 1) * limit;
 
     const where: Prisma.EnrollmentWhereInput = {};
+    if (limited) where.course = courseWhere(true);
 
     if (userId) where.userId = userId;
     if (courseId) where.courseId = courseId;
@@ -101,7 +104,8 @@ export class EnrollmentsService {
               language: true,
               modules: {
                 include: {
-                  lessons: true,
+                  // Progress is then worked out over the visible lessons.
+                  lessons: limited ? { where: lessonWhere(true) } : true,
                 },
               },
             },
@@ -112,12 +116,56 @@ export class EnrollmentsService {
     ]);
 
     return {
-      items: enrollments,
+      items: await this.withLiveProgress(enrollments),
       total,
       page,
       limit,
       totalPages: Math.ceil(total / limit),
     };
+  }
+
+  /// Replaces each stored progress figure with one computed from the learner's
+  /// lesson records, and adds the lesson counts and latest activity the client
+  /// needs. Read-only: nothing is written back.
+  private async withLiveProgress<
+    T extends EnrollmentForProgress & { userId: string },
+  >(enrollments: T[]) {
+    const userIds = [...new Set(enrollments.map((e) => e.userId))];
+    const lessonIds = [
+      ...new Set(
+        enrollments.flatMap((e) =>
+          e.course.modules.flatMap((m) => m.lessons.map((l) => l.id)),
+        ),
+      ),
+    ];
+
+    const filter = { userId: { in: userIds }, lessonId: { in: lessonIds } };
+    const [records, views] = lessonIds.length
+      ? await Promise.all([
+          this.prisma.progress.findMany({
+            where: filter,
+            select: {
+              userId: true,
+              lessonId: true,
+              completed: true,
+              updatedAt: true,
+            },
+          }),
+          this.prisma.lessonViewHistory.findMany({
+            where: filter,
+            select: { userId: true, lessonId: true, updatedAt: true },
+          }),
+        ])
+      : [[], []];
+
+    return enrollments.map((enrollment) => ({
+      ...enrollment,
+      ...summariseEnrollment(
+        enrollment,
+        records.filter((r) => r.userId === enrollment.userId),
+        views.filter((v) => v.userId === enrollment.userId),
+      ),
+    }));
   }
 
   async findOne(id: string) {
@@ -149,7 +197,8 @@ export class EnrollmentsService {
       throw new NotFoundException('Enrollment not found.');
     }
 
-    return enrollment;
+    const [summarised] = await this.withLiveProgress([enrollment]);
+    return summarised;
   }
 
   async update(id: string, dto: UpdateEnrollmentDto) {

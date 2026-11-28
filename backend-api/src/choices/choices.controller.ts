@@ -23,6 +23,7 @@ import { ChoicesService } from './choices.service';
 import { CreateChoiceDto } from './dto/create-choice.dto/create-choice.dto';
 import { QueryChoiceDto } from './dto/query-choice.dto/query-choice.dto';
 import { UpdateChoiceDto } from './dto/update-choice.dto/update-choice.dto';
+import { LimitedToPublished } from '../common/lesson-visibility/lesson-audience';
 
 @Controller('choices')
 @UseGuards(JwtAuthGuard)
@@ -33,8 +34,9 @@ export class ChoicesController {
   async findAll(
     @CurrentUser() currentUser: ICurrentUser,
     @Query() query: QueryChoiceDto,
+    @LimitedToPublished() limited: boolean,
   ) {
-    const result = await this.choicesService.findAll(query);
+    const result = await this.choicesService.findAll(query, limited);
     return {
       ...result,
       items: redactChoiceAnswers(result.items, currentUser.role),
@@ -45,8 +47,9 @@ export class ChoicesController {
   async findOne(
     @CurrentUser() currentUser: ICurrentUser,
     @Param('id') id: string,
+    @LimitedToPublished() limited: boolean,
   ) {
-    const choice = await this.choicesService.findOne(id);
+    const choice = await this.choicesService.findOne(id, limited);
     return redactChoiceAnswer(choice, currentUser.role);
   }
 

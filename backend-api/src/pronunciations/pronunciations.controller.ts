@@ -19,17 +19,20 @@ import { PronunciationsService } from './pronunciations.service';
 import { CreatePronunciationDto } from './dto/create-pronunciation.dto/create-pronunciation.dto';
 import { QueryPronunciationDto } from './dto/query-pronunciation.dto/query-pronunciation.dto';
 import { UpdatePronunciationDto } from './dto/update-pronunciation.dto/update-pronunciation.dto';
+import { OptionalJwtAuthGuard } from '../common/lesson-visibility/lesson-audience';
 
 @Controller('pronunciations')
 export class PronunciationsController {
   constructor(private readonly pronunciationsService: PronunciationsService) {}
 
   @Get()
+  @UseGuards(OptionalJwtAuthGuard)
   findAll(@Query() query: QueryPronunciationDto) {
     return this.pronunciationsService.findAll(query);
   }
 
   @Get(':id')
+  @UseGuards(OptionalJwtAuthGuard)
   findOne(@Param('id') id: string) {
     return this.pronunciationsService.findOne(id);
   }

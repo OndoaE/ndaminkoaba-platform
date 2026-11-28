@@ -20,17 +20,23 @@ import { CourseModulesService } from './course-modules.service';
 import { CreateCourseModuleDto } from './dto/create-course-module.dto/create-course-module.dto';
 import { QueryCourseModuleDto } from './dto/query-course-module.dto/query-course-module.dto';
 import { UpdateCourseModuleDto } from './dto/update-course-module.dto/update-course-module.dto';
+import { LimitedToPublished, OptionalJwtAuthGuard } from '../common/lesson-visibility/lesson-audience';
 
 @Controller('course-modules')
 export class CourseModulesController {
   constructor(private readonly courseModulesService: CourseModulesService) {}
 
   @Get()
-  findAll(@Query() query: QueryCourseModuleDto) {
-    return this.courseModulesService.findAll(query);
+  @UseGuards(OptionalJwtAuthGuard)
+  findAll(
+    @Query() query: QueryCourseModuleDto,
+    @LimitedToPublished() limited: boolean,
+  ) {
+    return this.courseModulesService.findAll(query, limited);
   }
 
   @Get(':id')
+  @UseGuards(OptionalJwtAuthGuard)
   findOne(@Param('id') id: string) {
     return this.courseModulesService.findOne(id);
   }

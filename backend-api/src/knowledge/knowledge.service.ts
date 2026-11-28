@@ -7,6 +7,7 @@ import {
   extractLetterCandidates,
   hasRealText,
 } from './knowledge-helpers';
+import { lessonWhere, publishedOnlyEnabled } from '../common/lesson-visibility/lesson-visibility';
 
 /// Upper bound on how many vocabulary rows are listed in full in every tutor
 /// request. The pilot holds 1,272 entries, so the earlier cap of 500 hid more
@@ -345,6 +346,12 @@ export class KnowledgeService {
         })
       : [];
 
+    if (publishedOnlyEnabled()) {
+      for (const entry of vocabularyPool) {
+        if (entry.lesson && entry.lesson.status !== 'PUBLISHED') entry.lesson = null;
+      }
+    }
+
     const { ranked: vocabulary, topScore: vocabularyTopScore } = this.rankAndTake(
       vocabularyPool,
       (v) => this.scoreMatch(
@@ -414,6 +421,7 @@ export class KnowledgeService {
     const lessonsPool = keywords.length
       ? await this.prisma.lesson.findMany({
           where: {
+            ...lessonWhere(publishedOnlyEnabled()),
             module: languageId ? { course: { languageId } } : undefined,
             OR: keywordsAll.flatMap((keyword) => [
               { title: { contains: keyword, mode: insensitive } },
@@ -480,6 +488,7 @@ export class KnowledgeService {
       ? await this.prisma.quiz.findMany({
           where: {
             lesson: {
+              ...lessonWhere(publishedOnlyEnabled()),
               module: languageId ? { course: { languageId } } : undefined,
             },
             OR: keywordsAll.flatMap((keyword) => [
@@ -709,7 +718,10 @@ export class KnowledgeService {
     const lessonImagesPool = languageId && terms.length > 0
       ? await this.prisma.lessonImage.findMany({
           where: {
-            lesson: { module: { course: { languageId } } },
+            lesson: {
+              ...lessonWhere(publishedOnlyEnabled()),
+              module: { course: { languageId } },
+            },
             OR: termsAll.flatMap((term) => [
               { word: { contains: term, mode: insensitive } },
               { caption: { contains: term, mode: insensitive } },

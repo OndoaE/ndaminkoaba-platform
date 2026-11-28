@@ -21,6 +21,7 @@ import { EnrollmentsService } from './enrollments.service';
 import { CreateEnrollmentDto } from './dto/create-enrollment.dto/create-enrollment.dto';
 import { QueryEnrollmentDto } from './dto/query-enrollment.dto/query-enrollment.dto';
 import { UpdateEnrollmentDto } from './dto/update-enrollment.dto/update-enrollment.dto';
+import { LimitedToPublished } from '../common/lesson-visibility/lesson-audience';
 
 @Controller('enrollments')
 @UseGuards(JwtAuthGuard)
@@ -31,11 +32,12 @@ export class EnrollmentsController {
   findAll(
     @CurrentUser() currentUser: ICurrentUser,
     @Query() query: QueryEnrollmentDto,
+    @LimitedToPublished() limited: boolean,
   ) {
     const userId =
       currentUser.role === UserRole.LEARNER ? currentUser.userId : query.userId;
 
-    return this.enrollmentsService.findAll({ ...query, userId });
+    return this.enrollmentsService.findAll({ ...query, userId }, limited);
   }
 
   @Get(':id')
