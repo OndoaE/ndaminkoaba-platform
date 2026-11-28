@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../../core/network/api_error.dart';
+import '../../../core/utils/email_validator.dart';
 import '../../../design_system/buttons/bouncy_icon_button.dart';
 import '../../../design_system/buttons/google_sign_in_button.dart';
 import '../../../design_system/buttons/primary_button.dart';
@@ -33,7 +34,6 @@ class _LoginScreenState extends State<LoginScreen> {
   final authService = AuthService();
 
   bool obscurePassword = true;
-  bool rememberMe = false;
   bool isLoading = false;
   bool googleLoading = false;
 
@@ -51,6 +51,11 @@ class _LoginScreenState extends State<LoginScreen> {
 
     if (email.isEmpty || password.isEmpty) {
       showMessage(l10n.loginEmptyFieldsError);
+      return;
+    }
+
+    if (!isValidEmail(email)) {
+      showMessage(l10n.invalidEmailError);
       return;
     }
 
@@ -154,7 +159,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     const SizedBox(height: 30),
                     Text(
                       l10n.loginButtonLabel,
-                      style: GoogleFonts.playfairDisplay(
+                      style: GoogleFonts.notoSerif(
                         color: AppColors.primary,
                         fontWeight: FontWeight.w800,
                         fontSize: 40,
@@ -206,60 +211,6 @@ class _LoginScreenState extends State<LoginScreen> {
                         },
                       ),
                     ),
-                    const SizedBox(height: AppSpacing.sm),
-                    Wrap(
-                      alignment: WrapAlignment.spaceBetween,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      spacing: 12,
-                      runSpacing: 10,
-                      children: [
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            SizedBox(
-                              width: 20,
-                              height: 20,
-                              child: Checkbox(
-                                value: rememberMe,
-                                onChanged: (value) =>
-                                    setState(() => rememberMe = value ?? false),
-                                side: const BorderSide(
-                                  color: AppColors.secondary,
-                                ),
-                                activeColor: AppColors.secondary,
-                                visualDensity: VisualDensity.compact,
-                                materialTapTargetSize:
-                                    MaterialTapTargetSize.shrinkWrap,
-                              ),
-                            ),
-                            const SizedBox(width: AppSpacing.sm),
-                            Text(
-                              l10n.rememberMeLabel,
-                              style: const TextStyle(
-                                color: AppColors.textSecondary,
-                                fontSize: 13,
-                              ),
-                            ),
-                          ],
-                        ),
-                        TextButton(
-                          style: TextButton.styleFrom(
-                            padding: EdgeInsets.zero,
-                            minimumSize: Size.zero,
-                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                          ),
-                          onPressed: () => showMessage(l10n.comingSoonMessage),
-                          child: Text(
-                            l10n.forgotPasswordLabel,
-                            style: const TextStyle(
-                              color: AppColors.secondary,
-                              fontSize: 13,
-                              decoration: TextDecoration.underline,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
                     const SizedBox(height: AppSpacing.xl),
                     PrimaryButton(
                       pill: true,
@@ -296,7 +247,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             child: Text(
                               l10n.registerLinkLabel,
                               style: const TextStyle(
-                                color: AppColors.secondary,
+                                color: AppColors.goldText,
                                 fontWeight: FontWeight.w700,
                               ),
                             ),

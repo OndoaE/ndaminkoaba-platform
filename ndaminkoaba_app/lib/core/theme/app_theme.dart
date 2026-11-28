@@ -16,7 +16,7 @@ class AppTheme {
     return ThemeData(
       useMaterial3: true,
       scaffoldBackgroundColor: AppColors.background,
-      textTheme: GoogleFonts.poppinsTextTheme(),
+      textTheme: GoogleFonts.notoSansTextTheme(),
       colorScheme: ColorScheme.fromSeed(
         seedColor: AppColors.primary,
         primary: AppColors.primary,
@@ -34,7 +34,7 @@ class AppTheme {
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: false,
-        titleTextStyle: GoogleFonts.poppins(
+        titleTextStyle: GoogleFonts.notoSerif(
           color: AppColors.primary,
           fontSize: 20,
           fontWeight: FontWeight.w700,
@@ -112,7 +112,7 @@ class AppTheme {
         backgroundColor: AppColors.lightCream,
         surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-        titleTextStyle: GoogleFonts.playfairDisplay(
+        titleTextStyle: GoogleFonts.notoSerif(
           color: AppColors.primary,
           fontSize: 25,
           fontWeight: FontWeight.w700,
@@ -137,7 +137,7 @@ class AppTheme {
         headingRowColor: WidgetStatePropertyAll(
           AppColors.primary.withValues(alpha: 0.06),
         ),
-        headingTextStyle: GoogleFonts.poppins(
+        headingTextStyle: GoogleFonts.notoSans(
           color: AppColors.primary,
           fontWeight: FontWeight.w700,
           fontSize: 13,

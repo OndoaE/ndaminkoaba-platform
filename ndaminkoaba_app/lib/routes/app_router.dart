@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import '../core/navigation/navigator_key.dart';
 import '../core/services/storage_service.dart';
+import '../features/practice_session/presentation/practice_session_screen.dart';
 import '../features/admin/presentation/admin_bible_chapter_screen.dart';
 import '../features/admin/presentation/admin_bible_images_screen.dart';
 import '../features/admin/presentation/admin_book_editor_screen.dart';
@@ -116,6 +117,10 @@ final appRouter = GoRouter(
     ),
     GoRoute(
       path: '/continue-learning',
+      // The language id travels in `extra`, which does not survive a browser
+      // refresh or a pasted link. Without it, hand back to the splash screen,
+      // which works the destination out again from stored state.
+      redirect: (context, state) => state.extra is String ? null : '/',
       builder: (context, state) {
         final languageId = state.extra as String;
         return ContinueLearningScreen(languageId: languageId);
@@ -178,6 +183,12 @@ final appRouter = GoRouter(
     GoRoute(
       path: '/learn',
       builder: (context, state) => const LearnHubScreen(),
+    ),
+    GoRoute(
+      path: '/practice-words',
+      builder: (context, state) => PracticeSessionScreen(
+        lessonId: state.uri.queryParameters['lessonId'],
+      ),
     ),
     GoRoute(
       path: '/practice',

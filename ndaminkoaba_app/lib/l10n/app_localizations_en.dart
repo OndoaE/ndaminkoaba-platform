@@ -2206,15 +2206,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get passwordHint => 'Enter your password';
 
   @override
-  String get forgotPasswordLabel => 'Forgot password?';
-
-  @override
-  String get rememberMeLabel => 'Remember me';
-
-  @override
-  String get comingSoonMessage => 'Coming soon';
-
-  @override
   String get loginButtonLabel => 'Login';
 
   @override
@@ -2259,6 +2250,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get registerFillAllFieldsError => 'Please fill in all fields.';
+
+  @override
+  String get invalidEmailError =>
+      'Please enter a valid email address, for example name@example.com.';
 
   @override
   String get passwordsDoNotMatchError => 'Passwords do not match.';
@@ -4033,6 +4028,176 @@ class AppLocalizationsEn extends AppLocalizations {
   String lessonsCompletedCount(int count) {
     return '$count lessons completed';
   }
+
+  @override
+  String lessonsOfTotalCompleted(int completed, int total) {
+    return '$completed of $total lessons completed';
+  }
+
+  @override
+  String nextLessonOfTotal(int number, int total) {
+    return 'Lesson $number of $total';
+  }
+
+  @override
+  String get practiseSayingTitle => 'Practise saying it';
+
+  @override
+  String get readAndRepeatCaption => 'Read the word, then say it aloud.';
+
+  @override
+  String get passwordRequirementsHint =>
+      'At least 8 characters, with a letter and a number.';
+
+  @override
+  String get googleTroubleLink => 'Trouble signing in with Google?';
+
+  @override
+  String get googleTroubleHelp =>
+      'Allow pop-ups for this site, or open this page in your phone\'s browser instead of inside WhatsApp or Messenger. You can also sign in with your email.';
+
+  @override
+  String get languageComingSoonLabel => 'Coming soon';
+
+  @override
+  String get nextLessonKicker => 'NEXT LESSON';
+
+  @override
+  String get startKicker => 'START HERE';
+
+  @override
+  String get startFirstLessonTitle => 'Start your first lesson';
+
+  @override
+  String get startFirstLessonDetail => 'Choose a beginner course.';
+
+  @override
+  String get beginLessonButton => 'Begin lesson';
+
+  @override
+  String get browseCoursesButton => 'Browse courses';
+
+  @override
+  String get yourPathTitle => 'Your path';
+
+  @override
+  String pathLessonsCount(int completed, int total) {
+    return '$completed of $total lessons';
+  }
+
+  @override
+  String get todaysWordsTitle => 'Today’s words';
+
+  @override
+  String get practiseWordsButton => 'Practise 3 words';
+
+  @override
+  String get practiseLessonWordsButton => 'Practise these words';
+
+  @override
+  String practiceNewWordCount(int number, int total) {
+    return 'WORD $number OF $total';
+  }
+
+  @override
+  String get practiceMeetTitle => 'Meet the word';
+
+  @override
+  String get practiceNextWord => 'Next word';
+
+  @override
+  String get practiceStart => 'Start practice';
+
+  @override
+  String get practicePlayWord => 'Play the word';
+
+  @override
+  String get practiceSlow => 'Slow';
+
+  @override
+  String get practiceAudioFailed => 'The recording could not be played.';
+
+  @override
+  String get practiceListenQuestion => 'Listen. Which word do you hear?';
+
+  @override
+  String practiceWordQuestion(String meaning) {
+    return 'Which word means “$meaning”?';
+  }
+
+  @override
+  String get practiceMeaningQuestion => 'What does this word mean?';
+
+  @override
+  String get practiceCheck => 'Check';
+
+  @override
+  String get practiceChooseFirst => 'Choose an answer first.';
+
+  @override
+  String get practiceCorrect => 'Well done';
+
+  @override
+  String get practiceWrong => 'Not quite';
+
+  @override
+  String practiceTruth(String word, String meaning) {
+    return '$word means “$meaning”.';
+  }
+
+  @override
+  String get practiceMatchTitle => 'Match each word with its meaning';
+
+  @override
+  String get practiceMatchHint => 'Tap a word, then its meaning.';
+
+  @override
+  String get practiceMatchPickLeft => 'Choose a word on the left first.';
+
+  @override
+  String get practiceMatchWrong => 'Not a pair. Try another meaning.';
+
+  @override
+  String get practiceAllMatched => 'All matched';
+
+  @override
+  String get practiceAllMatchedDetail => 'You paired all three words.';
+
+  @override
+  String get practiceCompleteKicker => 'PRACTICE COMPLETE';
+
+  @override
+  String practiceCompleteTitle(int count) {
+    return 'You practised $count words';
+  }
+
+  @override
+  String get practiceNnangaMessage => 'Come back to these words tomorrow.';
+
+  @override
+  String practiceScore(int score, int total) {
+    return '$score of $total exercises right on the first try';
+  }
+
+  @override
+  String get practiceNotCounted =>
+      'Practice does not change your course progress.';
+
+  @override
+  String get practiceAgain => 'Practise again';
+
+  @override
+  String get practiceDone => 'Done';
+
+  @override
+  String get practiceClose => 'Close practice';
+
+  @override
+  String get practiceUnavailable => 'Not enough words to practise yet.';
+
+  @override
+  String get moreLessonsComingMessage =>
+      'You have finished the lessons available so far. More are on the way, and the certificate opens when the course is complete.';
 
   @override
   String get exploreSectionTitle => 'Explore';

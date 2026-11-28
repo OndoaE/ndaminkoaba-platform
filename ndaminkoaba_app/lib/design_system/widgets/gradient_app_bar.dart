@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../typography/app_typography.dart';
 import 'nda_floral_decoration.dart';
 
 /// A premium gradient app bar used consistently across the Administrator
@@ -28,7 +29,16 @@ class GradientAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context) {
+    // The app theme colours header titles dark green, and that wins over
+    // `foregroundColor`. On this green bar the title must be set to white.
+    final titleStyle =
+        (Theme.of(context).appBarTheme.titleTextStyle ?? AppTypography.title)
+            .copyWith(color: Colors.white);
+
     return AppBar(
+      titleTextStyle: titleStyle,
+      iconTheme: const IconThemeData(color: Colors.white),
+      actionsIconTheme: const IconThemeData(color: Colors.white),
       leading: leading,
       title: titleWidget ?? Text(title),
       centerTitle: false,

@@ -15,6 +15,15 @@ class AppColors {
   static const lightGold = Color(0xFFF0C63C);
 
   static const background = Color(0xFFF8F4EA);
+
+  // Heritage design: deep surfaces, the gold ornament, and gold dark enough to
+  // be read as text on cream.
+  static const deep = Color(0xFF0A2A1F);
+  static const deepRaised = Color(0xFF123B2C);
+  static const gold = Color(0xFFB8892B);
+  static const goldLight = Color(0xFFE2BE62);
+  static const goldText = Color(0xFF6E510B);
+  static const wrong = Color(0xFF8A3B12);
   static const lightCream = Color(0xFFFFFDF8);
   static const surface = Colors.white;
 
@@ -23,7 +32,8 @@ class AppColors {
   static const error = Color(0xFFD32F2F);
 
   static const textPrimary = Color(0xFF171A18);
-  static const textSecondary = Color(0xFF757975);
+  // Dark enough for small text on cream (the previous grey was too faint).
+  static const textSecondary = Color(0xFF4E5F57);
 
   static const divider = Color(0xFFE8E1D3);
 

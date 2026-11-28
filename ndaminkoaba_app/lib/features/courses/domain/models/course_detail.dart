@@ -10,6 +10,10 @@ class CourseDetail {
   final String level;
   final List<CourseDetailModule> modules;
 
+  /// True when the server is showing only published lessons and has left some
+  /// out. Such a course cannot be completed, so no certificate is offered.
+  final bool hasHiddenLessons;
+
   CourseDetail({
     required this.id,
     required this.title,
@@ -18,6 +22,7 @@ class CourseDetail {
     this.frenchDescription,
     required this.level,
     required this.modules,
+    this.hasHiddenLessons = false,
   });
 
   int get lessonCount =>
@@ -34,6 +39,7 @@ class CourseDetail {
       modules: ((json['modules'] ?? []) as List)
           .map((item) => CourseDetailModule.fromJson(item))
           .toList(),
+      hasHiddenLessons: json['hasHiddenLessons'] == true,
     );
   }
 

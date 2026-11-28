@@ -753,9 +753,6 @@
   "emailHint": "Enter your email",
   "passwordLabel": "Password",
   "passwordHint": "Enter your password",
-  "forgotPasswordLabel": "Forgot password?",
-  "rememberMeLabel": "Remember me",
-  "comingSoonMessage": "Coming soon",
   "loginButtonLabel": "Login",
   "noAccountPrompt": "Don't have an account?",
   "registerLinkLabel": "Sign Up",
@@ -772,6 +769,7 @@
   "alreadyHaveAccountPrompt": "Already have an account?",
   "loginLinkLabel": "Login",
   "registerFillAllFieldsError": "Please fill in all fields.",
+  "invalidEmailError": "Please enter a valid email address, for example name@example.com.",
   "passwordsDoNotMatchError": "Passwords do not match.",
   "passwordTooWeakError": "Password must be at least 8 characters and include a letter and a number.",
   "registerSuccessMessage": "Account created successfully. Please log in.",
@@ -1489,6 +1487,80 @@
   "@lessonsCompletedCount": {
     "placeholders": { "count": { "type": "int" } }
   },
+  "lessonsOfTotalCompleted": "{completed} of {total} lessons completed",
+  "@lessonsOfTotalCompleted": {
+    "placeholders": { "completed": { "type": "int" }, "total": { "type": "int" } }
+  },
+  "nextLessonOfTotal": "Lesson {number} of {total}",
+  "@nextLessonOfTotal": {
+    "placeholders": { "number": { "type": "int" }, "total": { "type": "int" } }
+  },
+  "practiseSayingTitle": "Practise saying it",
+  "readAndRepeatCaption": "Read the word, then say it aloud.",
+  "passwordRequirementsHint": "At least 8 characters, with a letter and a number.",
+  "googleTroubleLink": "Trouble signing in with Google?",
+  "googleTroubleHelp": "Allow pop-ups for this site, or open this page in your phone's browser instead of inside WhatsApp or Messenger. You can also sign in with your email.",
+  "languageComingSoonLabel": "Coming soon",
+  "nextLessonKicker": "NEXT LESSON",
+  "startKicker": "START HERE",
+  "startFirstLessonTitle": "Start your first lesson",
+  "startFirstLessonDetail": "Choose a beginner course.",
+  "beginLessonButton": "Begin lesson",
+  "browseCoursesButton": "Browse courses",
+  "yourPathTitle": "Your path",
+  "pathLessonsCount": "{completed} of {total} lessons",
+  "@pathLessonsCount": {
+    "placeholders": { "completed": { "type": "int" }, "total": { "type": "int" } }
+  },
+  "todaysWordsTitle": "Today’s words",
+  "practiseWordsButton": "Practise 3 words",
+  "practiseLessonWordsButton": "Practise these words",
+  "practiceNewWordCount": "WORD {number} OF {total}",
+  "@practiceNewWordCount": {
+    "placeholders": { "number": { "type": "int" }, "total": { "type": "int" } }
+  },
+  "practiceMeetTitle": "Meet the word",
+  "practiceNextWord": "Next word",
+  "practiceStart": "Start practice",
+  "practicePlayWord": "Play the word",
+  "practiceSlow": "Slow",
+  "practiceAudioFailed": "The recording could not be played.",
+  "practiceListenQuestion": "Listen. Which word do you hear?",
+  "practiceWordQuestion": "Which word means “{meaning}”?",
+  "@practiceWordQuestion": {
+    "placeholders": { "meaning": { "type": "String" } }
+  },
+  "practiceMeaningQuestion": "What does this word mean?",
+  "practiceCheck": "Check",
+  "practiceChooseFirst": "Choose an answer first.",
+  "practiceCorrect": "Well done",
+  "practiceWrong": "Not quite",
+  "practiceTruth": "{word} means “{meaning}”.",
+  "@practiceTruth": {
+    "placeholders": { "word": { "type": "String" }, "meaning": { "type": "String" } }
+  },
+  "practiceMatchTitle": "Match each word with its meaning",
+  "practiceMatchHint": "Tap a word, then its meaning.",
+  "practiceMatchPickLeft": "Choose a word on the left first.",
+  "practiceMatchWrong": "Not a pair. Try another meaning.",
+  "practiceAllMatched": "All matched",
+  "practiceAllMatchedDetail": "You paired all three words.",
+  "practiceCompleteKicker": "PRACTICE COMPLETE",
+  "practiceCompleteTitle": "You practised {count} words",
+  "@practiceCompleteTitle": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "practiceNnangaMessage": "Come back to these words tomorrow.",
+  "practiceScore": "{score} of {total} exercises right on the first try",
+  "@practiceScore": {
+    "placeholders": { "score": { "type": "int" }, "total": { "type": "int" } }
+  },
+  "practiceNotCounted": "Practice does not change your course progress.",
+  "practiceAgain": "Practise again",
+  "practiceDone": "Done",
+  "practiceClose": "Close practice",
+  "practiceUnavailable": "Not enough words to practise yet.",
+  "moreLessonsComingMessage": "You have finished the lessons available so far. More are on the way, and the certificate opens when the course is complete.",
   "exploreSectionTitle": "Explore",
   "exploreSectionSubtitle": "Discover, learn, and grow with NdaMinkoaba.",
   "exploreVocabularyDescription": "Learn new words and enrich your Ewondo vocabulary.",

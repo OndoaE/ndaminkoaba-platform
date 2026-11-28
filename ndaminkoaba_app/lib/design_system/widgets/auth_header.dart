@@ -62,7 +62,7 @@ class AuthHeader extends ConsumerWidget {
               Text(
                 tagline,
                 style: TextStyle(
-                  color: AppColors.secondary,
+                  color: AppColors.goldText,
                   fontWeight: FontWeight.w600,
                   fontSize: expanded ? 15 : 12,
                 ),

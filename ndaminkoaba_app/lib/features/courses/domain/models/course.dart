@@ -7,6 +7,7 @@ class Course {
   final String level;
   final String image;
   final int lessons;
+  final String languageId;
 
   const Course({
     required this.id,
@@ -17,6 +18,7 @@ class Course {
     required this.level,
     required this.image,
     required this.lessons,
+    this.languageId = '',
   });
 
   factory Course.fromJson(Map<String, dynamic> json) {
@@ -38,6 +40,24 @@ class Course {
       level: (json['level'] ?? '').toString(),
       image: json['thumbnailUrl'] ?? '',
       lessons: lessonCount,
+      languageId: json['languageId'] ?? '',
     );
+  }
+
+  /// Courses in the order a learner should meet them: Beginner first, and
+  /// within a level the course created first. Takes the API's order, which is
+  /// newest first and would otherwise put locked Advanced courses on top.
+  static List<Course> inLearningOrder(List<Course> newestFirst) {
+    const levels = ['BEGINNER', 'INTERMEDIATE', 'ADVANCED'];
+    int rank(Course course) {
+      final index = levels.indexOf(course.level);
+      return index < 0 ? levels.length : index;
+    }
+
+    final oldestFirst = newestFirst.reversed.toList();
+    return [
+      for (var level = 0; level <= levels.length; level++)
+        ...oldestFirst.where((course) => rank(course) == level),
+    ];
   }
 }

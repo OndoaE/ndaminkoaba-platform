@@ -17,6 +17,7 @@ class ProgressRepository {
     required String userId,
     required String lessonId,
     int? score,
+    bool queueIfOffline = true,
   }) async {
     try {
       await ApiClient.dio.post(
@@ -29,7 +30,9 @@ class ProgressRepository {
         },
       );
     } on DioException catch (e) {
-      if (!isConnectivityFailure(e)) rethrow;
+      // The queue's own replay passes `queueIfOffline: false` so a failed
+      // retry stays the original entry instead of becoming a second copy.
+      if (!queueIfOffline || !isConnectivityFailure(e)) rethrow;
       await SyncQueueService().enqueue(SyncOpType.markLessonComplete, {
         'userId': userId,
         'lessonId': lessonId,

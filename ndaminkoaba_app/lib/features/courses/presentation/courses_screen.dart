@@ -9,12 +9,14 @@ import '../../../design_system/cards/premium_card.dart';
 import '../../../design_system/colors/app_colors.dart';
 import '../../../design_system/gradients/app_gradients.dart';
 import '../../../design_system/inputs/premium_textfield.dart';
+import '../../../design_system/navigation/learner_shell.dart';
 import '../../../design_system/radius/app_radius.dart';
 import '../../../design_system/spacing/app_spacing.dart';
 import '../../../design_system/typography/app_typography.dart';
 import '../../../design_system/widgets/empty_state.dart';
 import '../../../design_system/widgets/gradient_hero_card.dart';
 import '../../../design_system/widgets/nda_page_background.dart';
+import '../../../design_system/widgets/page_width.dart';
 import '../../../design_system/widgets/section_title.dart';
 import '../../../design_system/widgets/shimmer_list_loader.dart';
 import '../../../l10n/app_localizations.dart';
@@ -125,7 +127,7 @@ class _CoursesScreenState extends ConsumerState<CoursesScreen> {
 
       if (!mounted) return;
       setState(() {
-        courses = results[0] as List<Course>;
+        courses = Course.inLearningOrder(results[0] as List<Course>);
         if (userId != null) {
           unlockedLevels = results[1] as Set<String>;
         }
@@ -155,15 +157,18 @@ class _CoursesScreenState extends ConsumerState<CoursesScreen> {
     final l10n = AppLocalizations.of(context);
     final isFrench = ref.watch(localeProvider).languageCode == 'fr';
 
-    return Scaffold(
+    return LearnerShell(
+      activeNavKey: 'my_courses',
+      child: Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
-        backgroundColor: AppColors.background,
-        elevation: 0,
-        title: Text(l10n.coursesTitle, style: AppTypography.title),
-      ),
+      // The page has its own heading, so a bar is only needed for the back
+      // button when the screen was pushed on top of another.
+      appBar: Navigator.of(context).canPop()
+          ? AppBar(backgroundColor: AppColors.background, elevation: 0)
+          : null,
       body: SafeArea(
         child: NdaPageBackground(
+        child: PageWidth(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(AppSpacing.xl),
           child: Column(
@@ -265,6 +270,8 @@ class _CoursesScreenState extends ConsumerState<CoursesScreen> {
           ),
         ),
         ),
+        ),
+      ),
       ),
     );
   }

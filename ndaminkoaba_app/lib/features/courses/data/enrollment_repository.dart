@@ -14,6 +14,7 @@ class EnrollmentRepository {
   Future<void> ensureEnrolled({
     required String userId,
     required String courseId,
+    bool queueIfOffline = true,
   }) async {
     try {
       await ApiClient.dio.post(
@@ -22,7 +23,7 @@ class EnrollmentRepository {
       );
     } on DioException catch (e) {
       if (e.response?.statusCode == 409) return;
-      if (!isConnectivityFailure(e)) rethrow;
+      if (!queueIfOffline || !isConnectivityFailure(e)) rethrow;
       await SyncQueueService().enqueue(SyncOpType.ensureEnrolled, {
         'userId': userId,
         'courseId': courseId,

@@ -56,15 +56,35 @@ android {
 
     buildTypes {
         release {
-            // Falls back to the debug key if android/key.properties isn't present
-            // (e.g. a fresh checkout before running the keystore setup in the
-            // README), so `flutter run --release` still works out of the box.
+            // Without android/key.properties the release build would otherwise
+            // be signed with the public debug key, which Play rejects and
+            // anyone can forge. The guard below stops that for real release
+            // artifacts. For a deliberate debug-signed release build (local
+            // testing only), set allowDebugSigning=true in android/gradle.properties
+            // or pass -PallowDebugSigning=true to Gradle.
             signingConfig = if (keystorePropertiesFile.exists()) {
                 signingConfigs.getByName("release")
             } else {
                 signingConfigs.getByName("debug")
             }
         }
+    }
+}
+
+// Runs once the set of tasks to execute is known, so plain debug builds and IDE
+// syncs are unaffected: only a request for a release APK/bundle can fail here.
+gradle.taskGraph.whenReady {
+    val releaseArtifactRequested = allTasks.any { task ->
+        task.name.startsWith("assemble") && task.name.endsWith("Release") ||
+            task.name.startsWith("bundle") && task.name.endsWith("Release")
+    }
+    val allowDebugSigning = project.findProperty("allowDebugSigning") == "true"
+    if (releaseArtifactRequested && !keystorePropertiesFile.exists() && !allowDebugSigning) {
+        throw GradleException(
+            "android/key.properties is missing, so this release build would be signed " +
+                "with the debug key. Create the keystore config (see README), or pass " +
+                "-PallowDebugSigning=true if a debug-signed build is intended."
+        )
     }
 }
 

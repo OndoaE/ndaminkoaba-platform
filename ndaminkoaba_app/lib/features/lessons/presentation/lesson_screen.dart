@@ -18,6 +18,8 @@ import '../../../design_system/buttons/primary_button.dart';
 import '../../../design_system/cards/premium_card.dart';
 import '../../../design_system/colors/app_colors.dart';
 import '../../../design_system/gradients/app_gradients.dart';
+import '../../../design_system/markdown/lesson_text_format.dart';
+import '../../../design_system/markdown/lesson_text_style.dart';
 import '../../../design_system/markdown/nda_markdown_extensions.dart';
 import '../../../design_system/radius/app_radius.dart';
 import '../../../design_system/spacing/app_spacing.dart';
@@ -36,6 +38,7 @@ import '../../courses/data/course_repository.dart';
 import '../../courses/domain/models/course_detail.dart';
 import '../../offline/data/offline_course_repository.dart';
 import '../../offline/domain/course_download_manifest.dart';
+import '../../practice_session/domain/practice_set.dart';
 import '../../progress/data/progress_repository.dart';
 import '../../pronunciation/presentation/pronunciation_recorder.dart';
 import '../../quiz/data/quiz_repository.dart';
@@ -608,13 +611,15 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              l10n.listenAndRepeatTitle,
+                              (primaryWord.audioUrl ?? '').isNotEmpty
+                                  ? l10n.listenAndRepeatTitle
+                                  : l10n.practiseSayingTitle,
                               style: AppTypography.title,
                             ),
                             const SizedBox(height: AppSpacing.md),
                             Row(
                               children: [
-                                if ((primaryWord.audioUrl ?? '').isNotEmpty)
+                                if ((primaryWord.audioUrl ?? '').isNotEmpty) ...[
                                   InkWell(
                                     borderRadius: AppRadius.circle,
                                     onTap: () => _playAudio(
@@ -638,7 +643,8 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
                                       ),
                                     ),
                                   ),
-                                const SizedBox(width: AppSpacing.lg),
+                                  const SizedBox(width: AppSpacing.lg),
+                                ],
                                 Expanded(
                                   child: Column(
                                     crossAxisAlignment:
@@ -673,10 +679,28 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
                             ),
                             const SizedBox(height: AppSpacing.sm),
                             Text(
-                              l10n.tapSpeakerRepeatCaption,
+                              (primaryWord.audioUrl ?? '').isNotEmpty
+                                  ? l10n.tapSpeakerRepeatCaption
+                                  : l10n.readAndRepeatCaption,
                               style: AppTypography.caption,
                             ),
                           ],
+                        ),
+                      ),
+                    ],
+
+                    // A short practice round, offered when the lesson has
+                    // enough words for one. The lesson itself is unchanged.
+                    if (PracticeSet.fromLesson(vocabulary) != null) ...[
+                      const SizedBox(height: AppSpacing.lg),
+                      SizedBox(
+                        width: double.infinity,
+                        height: 52,
+                        child: FilledButton(
+                          onPressed: () => context.push(
+                            '/practice-words?lessonId=${currentLesson.id}',
+                          ),
+                          child: Text(l10n.practiseLessonWordsButton),
                         ),
                       ),
                     ],
@@ -725,11 +749,8 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
                           ],
                           lessonContent.isNotEmpty
                               ? MarkdownBody(
-                                  data: lessonContent,
-                                  styleSheet: MarkdownStyleSheet(
-                                    p: AppTypography.lessonBody,
-                                    strong: AppTypography.lessonBodyStrong,
-                                  ),
+                                  data: formatLessonText(lessonContent),
+                                  styleSheet: lessonTextStyle(),
                                   softLineBreak: true,
                                   inlineSyntaxes: ndaMarkdownInlineSyntaxes,
                                   builders: ndaMarkdownBuilders,

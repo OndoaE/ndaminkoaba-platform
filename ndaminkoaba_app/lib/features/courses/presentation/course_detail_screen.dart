@@ -514,6 +514,14 @@ class _CourseDetailScreenState extends ConsumerState<CourseDetailScreen> {
                         icon: Icons.workspace_premium,
                         onPressed: () => context.push('/certificates'),
                       )
+                    else if (currentCourse.hasHiddenLessons)
+                      // The server would refuse: more lessons are coming.
+                      PremiumCard(
+                        child: Text(
+                          l10n.moreLessonsComingMessage,
+                          style: AppTypography.body.copyWith(fontSize: 15),
+                        ),
+                      )
                     else
                       PrimaryButton(
                         label: l10n.claimCertificateButton,

@@ -276,7 +276,6 @@ class _NnangaScreenState extends ConsumerState<NnangaScreen> {
       backgroundColor: AppColors.background,
       appBar: GradientAppBar(
         title: l10n.nnangaTitle,
-        colors: const [AppColors.ai, Color(0xFF6B4CE0)],
         titleWidget: Row(
           mainAxisSize: MainAxisSize.min,
           children: [

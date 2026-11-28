@@ -3920,24 +3920,6 @@ abstract class AppLocalizations {
   /// **'Enter your password'**
   String get passwordHint;
 
-  /// No description provided for @forgotPasswordLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Forgot password?'**
-  String get forgotPasswordLabel;
-
-  /// No description provided for @rememberMeLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Remember me'**
-  String get rememberMeLabel;
-
-  /// No description provided for @comingSoonMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'Coming soon'**
-  String get comingSoonMessage;
-
   /// No description provided for @loginButtonLabel.
   ///
   /// In en, this message translates to:
@@ -4027,6 +4009,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Please fill in all fields.'**
   String get registerFillAllFieldsError;
+
+  /// No description provided for @invalidEmailError.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a valid email address, for example name@example.com.'**
+  String get invalidEmailError;
 
   /// No description provided for @passwordsDoNotMatchError.
   ///
@@ -7303,6 +7291,306 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count} lessons completed'**
   String lessonsCompletedCount(int count);
+
+  /// No description provided for @lessonsOfTotalCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'{completed} of {total} lessons completed'**
+  String lessonsOfTotalCompleted(int completed, int total);
+
+  /// No description provided for @nextLessonOfTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Lesson {number} of {total}'**
+  String nextLessonOfTotal(int number, int total);
+
+  /// No description provided for @practiseSayingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Practise saying it'**
+  String get practiseSayingTitle;
+
+  /// No description provided for @readAndRepeatCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'Read the word, then say it aloud.'**
+  String get readAndRepeatCaption;
+
+  /// No description provided for @passwordRequirementsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'At least 8 characters, with a letter and a number.'**
+  String get passwordRequirementsHint;
+
+  /// No description provided for @googleTroubleLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Trouble signing in with Google?'**
+  String get googleTroubleLink;
+
+  /// No description provided for @googleTroubleHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow pop-ups for this site, or open this page in your phone\'s browser instead of inside WhatsApp or Messenger. You can also sign in with your email.'**
+  String get googleTroubleHelp;
+
+  /// No description provided for @languageComingSoonLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Coming soon'**
+  String get languageComingSoonLabel;
+
+  /// No description provided for @nextLessonKicker.
+  ///
+  /// In en, this message translates to:
+  /// **'NEXT LESSON'**
+  String get nextLessonKicker;
+
+  /// No description provided for @startKicker.
+  ///
+  /// In en, this message translates to:
+  /// **'START HERE'**
+  String get startKicker;
+
+  /// No description provided for @startFirstLessonTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Start your first lesson'**
+  String get startFirstLessonTitle;
+
+  /// No description provided for @startFirstLessonDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a beginner course.'**
+  String get startFirstLessonDetail;
+
+  /// No description provided for @beginLessonButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Begin lesson'**
+  String get beginLessonButton;
+
+  /// No description provided for @browseCoursesButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Browse courses'**
+  String get browseCoursesButton;
+
+  /// No description provided for @yourPathTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your path'**
+  String get yourPathTitle;
+
+  /// No description provided for @pathLessonsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{completed} of {total} lessons'**
+  String pathLessonsCount(int completed, int total);
+
+  /// No description provided for @todaysWordsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Today’s words'**
+  String get todaysWordsTitle;
+
+  /// No description provided for @practiseWordsButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Practise 3 words'**
+  String get practiseWordsButton;
+
+  /// No description provided for @practiseLessonWordsButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Practise these words'**
+  String get practiseLessonWordsButton;
+
+  /// No description provided for @practiceNewWordCount.
+  ///
+  /// In en, this message translates to:
+  /// **'WORD {number} OF {total}'**
+  String practiceNewWordCount(int number, int total);
+
+  /// No description provided for @practiceMeetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Meet the word'**
+  String get practiceMeetTitle;
+
+  /// No description provided for @practiceNextWord.
+  ///
+  /// In en, this message translates to:
+  /// **'Next word'**
+  String get practiceNextWord;
+
+  /// No description provided for @practiceStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start practice'**
+  String get practiceStart;
+
+  /// No description provided for @practicePlayWord.
+  ///
+  /// In en, this message translates to:
+  /// **'Play the word'**
+  String get practicePlayWord;
+
+  /// No description provided for @practiceSlow.
+  ///
+  /// In en, this message translates to:
+  /// **'Slow'**
+  String get practiceSlow;
+
+  /// No description provided for @practiceAudioFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The recording could not be played.'**
+  String get practiceAudioFailed;
+
+  /// No description provided for @practiceListenQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Listen. Which word do you hear?'**
+  String get practiceListenQuestion;
+
+  /// No description provided for @practiceWordQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Which word means “{meaning}”?'**
+  String practiceWordQuestion(String meaning);
+
+  /// No description provided for @practiceMeaningQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'What does this word mean?'**
+  String get practiceMeaningQuestion;
+
+  /// No description provided for @practiceCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Check'**
+  String get practiceCheck;
+
+  /// No description provided for @practiceChooseFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an answer first.'**
+  String get practiceChooseFirst;
+
+  /// No description provided for @practiceCorrect.
+  ///
+  /// In en, this message translates to:
+  /// **'Well done'**
+  String get practiceCorrect;
+
+  /// No description provided for @practiceWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Not quite'**
+  String get practiceWrong;
+
+  /// No description provided for @practiceTruth.
+  ///
+  /// In en, this message translates to:
+  /// **'{word} means “{meaning}”.'**
+  String practiceTruth(String word, String meaning);
+
+  /// No description provided for @practiceMatchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Match each word with its meaning'**
+  String get practiceMatchTitle;
+
+  /// No description provided for @practiceMatchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a word, then its meaning.'**
+  String get practiceMatchHint;
+
+  /// No description provided for @practiceMatchPickLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a word on the left first.'**
+  String get practiceMatchPickLeft;
+
+  /// No description provided for @practiceMatchWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Not a pair. Try another meaning.'**
+  String get practiceMatchWrong;
+
+  /// No description provided for @practiceAllMatched.
+  ///
+  /// In en, this message translates to:
+  /// **'All matched'**
+  String get practiceAllMatched;
+
+  /// No description provided for @practiceAllMatchedDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'You paired all three words.'**
+  String get practiceAllMatchedDetail;
+
+  /// No description provided for @practiceCompleteKicker.
+  ///
+  /// In en, this message translates to:
+  /// **'PRACTICE COMPLETE'**
+  String get practiceCompleteKicker;
+
+  /// No description provided for @practiceCompleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You practised {count} words'**
+  String practiceCompleteTitle(int count);
+
+  /// No description provided for @practiceNnangaMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Come back to these words tomorrow.'**
+  String get practiceNnangaMessage;
+
+  /// No description provided for @practiceScore.
+  ///
+  /// In en, this message translates to:
+  /// **'{score} of {total} exercises right on the first try'**
+  String practiceScore(int score, int total);
+
+  /// No description provided for @practiceNotCounted.
+  ///
+  /// In en, this message translates to:
+  /// **'Practice does not change your course progress.'**
+  String get practiceNotCounted;
+
+  /// No description provided for @practiceAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Practise again'**
+  String get practiceAgain;
+
+  /// No description provided for @practiceDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get practiceDone;
+
+  /// No description provided for @practiceClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close practice'**
+  String get practiceClose;
+
+  /// No description provided for @practiceUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Not enough words to practise yet.'**
+  String get practiceUnavailable;
+
+  /// No description provided for @moreLessonsComingMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'You have finished the lessons available so far. More are on the way, and the certificate opens when the course is complete.'**
+  String get moreLessonsComingMessage;
 
   /// No description provided for @exploreSectionTitle.
   ///

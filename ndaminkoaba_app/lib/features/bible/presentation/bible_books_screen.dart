@@ -409,7 +409,7 @@ class _BibleHero extends StatelessWidget {
                 const SizedBox(height: AppSpacing.sm),
                 Text(
                   l10n.bibleHeroHeadline,
-                  style: GoogleFonts.playfairDisplay(
+                  style: GoogleFonts.notoSerif(
                     fontSize: 28,
                     fontWeight: FontWeight.w700,
                     color: Colors.white,

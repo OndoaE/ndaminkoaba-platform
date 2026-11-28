@@ -750,9 +750,6 @@
   "emailHint": "Entrez votre e-mail",
   "passwordLabel": "Mot de passe",
   "passwordHint": "Entrez votre mot de passe",
-  "forgotPasswordLabel": "Mot de passe oublié ?",
-  "rememberMeLabel": "Se souvenir de moi",
-  "comingSoonMessage": "Bientôt disponible",
   "loginButtonLabel": "Connexion",
   "noAccountPrompt": "Vous n'avez pas de compte ?",
   "registerLinkLabel": "S'inscrire",
@@ -769,6 +766,7 @@
   "alreadyHaveAccountPrompt": "Vous avez déjà un compte ?",
   "loginLinkLabel": "Connexion",
   "registerFillAllFieldsError": "Veuillez remplir tous les champs.",
+  "invalidEmailError": "Veuillez saisir une adresse e-mail valide, par exemple nom@exemple.com.",
   "passwordsDoNotMatchError": "Les mots de passe ne correspondent pas.",
   "passwordTooWeakError": "Le mot de passe doit contenir au moins 8 caractères, une lettre et un chiffre.",
   "registerSuccessMessage": "Compte créé avec succès. Veuillez vous connecter.",
@@ -1364,6 +1362,80 @@
   "@lessonsCompletedCount": {
     "placeholders": { "count": { "type": "int" } }
   },
+  "lessonsOfTotalCompleted": "Leçons terminées : {completed} sur {total}",
+  "@lessonsOfTotalCompleted": {
+    "placeholders": { "completed": { "type": "int" }, "total": { "type": "int" } }
+  },
+  "nextLessonOfTotal": "Leçon {number} sur {total}",
+  "@nextLessonOfTotal": {
+    "placeholders": { "number": { "type": "int" }, "total": { "type": "int" } }
+  },
+  "practiseSayingTitle": "Entraînez-vous à le dire",
+  "readAndRepeatCaption": "Lisez le mot, puis dites-le à voix haute.",
+  "passwordRequirementsHint": "Au moins 8 caractères, avec une lettre et un chiffre.",
+  "googleTroubleLink": "Un problème avec la connexion Google ?",
+  "googleTroubleHelp": "Autorisez les fenêtres pop-up pour ce site, ou ouvrez cette page dans le navigateur de votre téléphone plutôt que dans WhatsApp ou Messenger. Vous pouvez aussi vous connecter avec votre e-mail.",
+  "languageComingSoonLabel": "Bientôt disponible",
+  "nextLessonKicker": "PROCHAINE LEÇON",
+  "startKicker": "COMMENCEZ ICI",
+  "startFirstLessonTitle": "Commencez votre première leçon",
+  "startFirstLessonDetail": "Choisissez un cours pour débutants.",
+  "beginLessonButton": "Commencer la leçon",
+  "browseCoursesButton": "Voir les cours",
+  "yourPathTitle": "Votre parcours",
+  "pathLessonsCount": "Leçons : {completed} sur {total}",
+  "@pathLessonsCount": {
+    "placeholders": { "completed": { "type": "int" }, "total": { "type": "int" } }
+  },
+  "todaysWordsTitle": "Les mots du jour",
+  "practiseWordsButton": "S’exercer avec 3 mots",
+  "practiseLessonWordsButton": "S’exercer avec ces mots",
+  "practiceNewWordCount": "MOT {number} SUR {total}",
+  "@practiceNewWordCount": {
+    "placeholders": { "number": { "type": "int" }, "total": { "type": "int" } }
+  },
+  "practiceMeetTitle": "Découvrez le mot",
+  "practiceNextWord": "Mot suivant",
+  "practiceStart": "Commencer l’exercice",
+  "practicePlayWord": "Écouter le mot",
+  "practiceSlow": "Lent",
+  "practiceAudioFailed": "Impossible de lire l’enregistrement.",
+  "practiceListenQuestion": "Écoutez. Quel mot entendez-vous ?",
+  "practiceWordQuestion": "Quel mot signifie « {meaning} » ?",
+  "@practiceWordQuestion": {
+    "placeholders": { "meaning": { "type": "String" } }
+  },
+  "practiceMeaningQuestion": "Que signifie ce mot ?",
+  "practiceCheck": "Vérifier",
+  "practiceChooseFirst": "Choisissez d’abord une réponse.",
+  "practiceCorrect": "Bravo",
+  "practiceWrong": "Pas tout à fait",
+  "practiceTruth": "{word} signifie « {meaning} ».",
+  "@practiceTruth": {
+    "placeholders": { "word": { "type": "String" }, "meaning": { "type": "String" } }
+  },
+  "practiceMatchTitle": "Associez chaque mot à son sens",
+  "practiceMatchHint": "Touchez un mot, puis son sens.",
+  "practiceMatchPickLeft": "Choisissez d’abord un mot à gauche.",
+  "practiceMatchWrong": "Ce n’est pas la bonne paire. Essayez un autre sens.",
+  "practiceAllMatched": "Tout est associé",
+  "practiceAllMatchedDetail": "Vous avez associé les trois mots.",
+  "practiceCompleteKicker": "EXERCICE TERMINÉ",
+  "practiceCompleteTitle": "Vous avez travaillé {count} mots",
+  "@practiceCompleteTitle": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "practiceNnangaMessage": "Revenez à ces mots demain.",
+  "practiceScore": "Réussis du premier coup : {score} sur {total}",
+  "@practiceScore": {
+    "placeholders": { "score": { "type": "int" }, "total": { "type": "int" } }
+  },
+  "practiceNotCounted": "L’exercice ne modifie pas votre progression.",
+  "practiceAgain": "Recommencer",
+  "practiceDone": "Terminer",
+  "practiceClose": "Fermer l’exercice",
+  "practiceUnavailable": "Pas encore assez de mots pour s’exercer.",
+  "moreLessonsComingMessage": "Vous avez terminé les leçons disponibles pour le moment. D’autres arrivent, et le certificat sera disponible quand le cours sera complet.",
   "exploreSectionTitle": "Explorer",
   "exploreSectionSubtitle": "Découvrez, apprenez et grandissez avec NdaMinkoaba.",
   "exploreVocabularyDescription": "Apprenez de nouveaux mots et enrichissez votre vocabulaire Ewondo.",

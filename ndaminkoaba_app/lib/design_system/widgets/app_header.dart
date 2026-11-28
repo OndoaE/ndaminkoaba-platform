@@ -126,7 +126,7 @@ class _AppHeaderState extends ConsumerState<AppHeader> {
                   style: AppTypography.caption.copyWith(
                     fontSize: large ? 17 : 13,
                   ),
-                  maxLines: 1,
+                  maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),
             ],

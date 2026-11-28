@@ -94,11 +94,11 @@ class _MyLearningScreenState extends ConsumerState<MyLearningScreen> {
       activeNavKey: 'my_courses',
       child: Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
-        backgroundColor: AppColors.background,
-        elevation: 0,
-        title: Text(l10n.myLearningTitle, style: AppTypography.title),
-      ),
+      // The page has its own heading, so a bar is only needed for the back
+      // button when the screen was pushed on top of another.
+      appBar: Navigator.of(context).canPop()
+          ? AppBar(backgroundColor: AppColors.background, elevation: 0)
+          : null,
       body: SafeArea(
         child: NdaPageBackground(
         child: RefreshIndicator(

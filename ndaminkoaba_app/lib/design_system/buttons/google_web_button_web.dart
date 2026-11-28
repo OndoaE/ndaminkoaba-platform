@@ -16,7 +16,7 @@ bool _viewFactoryRegistered = false;
 /// build. This calls `google_identity_services_web`'s lower-level
 /// `id.renderButton()` directly against a plain, fixed-size
 /// `HtmlElementView`, skipping the auto-resize machinery entirely.
-Widget renderGoogleWebButton() {
+Widget renderGoogleWebButton(String languageCode) {
   if (!_viewFactoryRegistered) {
     ui_web.platformViewRegistry.registerViewFactory(_viewType, (int viewId) {
       final element = web.document.createElement('div');
@@ -31,6 +31,8 @@ Widget renderGoogleWebButton() {
   }
 
   return HtmlElementView(
+    // Google draws the button once, so a language change needs a new view.
+    key: ValueKey('google-signin-$languageCode'),
     viewType: _viewType,
     onPlatformViewCreated: (int viewId) {
       final element = ui_web.platformViewRegistry.getViewById(viewId);
@@ -41,6 +43,7 @@ Widget renderGoogleWebButton() {
           size: gis.ButtonSize.large,
           theme: gis.ButtonTheme.outline,
           text: gis.ButtonText.continue_with,
+          locale: languageCode,
         ),
       );
     },

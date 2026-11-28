@@ -3,6 +3,8 @@ import 'package:flutter_markdown/flutter_markdown.dart';
 
 import '../cards/premium_card.dart';
 import '../colors/app_colors.dart';
+import '../markdown/lesson_text_format.dart';
+import '../markdown/lesson_text_style.dart';
 import '../markdown/nda_markdown_extensions.dart';
 import '../spacing/app_spacing.dart';
 import '../typography/app_typography.dart';
@@ -68,11 +70,8 @@ class LessonContentPreview extends StatelessWidget {
           const SizedBox(height: AppSpacing.sm),
           PremiumCard(
             child: MarkdownBody(
-              data: text,
-              styleSheet: MarkdownStyleSheet(
-                p: AppTypography.lessonBody,
-                strong: AppTypography.lessonBodyStrong,
-              ),
+              data: formatLessonText(text),
+              styleSheet: lessonTextStyle(),
               softLineBreak: true,
               inlineSyntaxes: ndaMarkdownInlineSyntaxes,
               builders: ndaMarkdownBuilders,

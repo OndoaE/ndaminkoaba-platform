@@ -13,6 +13,7 @@ import '../../../design_system/widgets/gradient_app_bar.dart';
 import '../../../design_system/widgets/shimmer_list_loader.dart';
 import '../../../design_system/buttons/primary_button.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../courses/data/course_repository.dart';
 import '../data/language_repository.dart';
 import '../domain/language.dart';
 import '../../../design_system/widgets/page_width.dart';
@@ -41,6 +42,10 @@ class _LearningLanguageSelectionScreenState
   bool isSaving = false;
   bool hasError = false;
   List<Language> languages = [];
+
+  /// Languages that have at least one published course. Null when that could
+  /// not be worked out, in which case every language stays selectable.
+  Set<String>? _languagesWithCourses;
   bool _onlyLanguageIsCurrent = false;
 
   @override
@@ -56,13 +61,20 @@ class _LearningLanguageSelectionScreenState
     });
     try {
       final result = await repository.getLanguages(isActive: true);
+      final withCourses = await _findLanguagesWithCourses();
       final currentLanguageId = ref.read(currentLearningLanguageProvider);
-      final filtered = currentLanguageId == null
+      final others = currentLanguageId == null
           ? result
           : result.where((l) => l.id != currentLanguageId).toList();
+      // Languages that can be studied come first.
+      final filtered = [
+        ...others.where((l) => withCourses?.contains(l.id) ?? true),
+        ...others.where((l) => !(withCourses?.contains(l.id) ?? true)),
+      ];
       if (!mounted) return;
       setState(() {
         languages = filtered;
+        _languagesWithCourses = withCourses;
         _onlyLanguageIsCurrent =
             currentLanguageId != null && result.isNotEmpty && filtered.isEmpty;
         isLoading = false;
@@ -77,6 +89,19 @@ class _LearningLanguageSelectionScreenState
         hasError = true;
         isLoading = false;
       });
+    }
+  }
+
+  Future<Set<String>?> _findLanguagesWithCourses() async {
+    try {
+      final courses = await CourseRepository().getCourses();
+      final ids = courses
+          .map((course) => course.languageId)
+          .where((id) => id.isNotEmpty)
+          .toSet();
+      return ids.isEmpty ? null : ids;
+    } catch (_) {
+      return null;
     }
   }
 
@@ -145,9 +170,14 @@ class _LearningLanguageSelectionScreenState
                                     const SizedBox(height: AppSpacing.md),
                                 itemBuilder: (context, index) {
                                   final language = languages[index];
+                                  final available =
+                                      _languagesWithCourses?.contains(
+                                        language.id,
+                                      ) ??
+                                      true;
                                   return InkWell(
                                     borderRadius: BorderRadius.circular(24),
-                                    onTap: isSaving
+                                    onTap: isSaving || !available
                                         ? null
                                         : () => select(language),
                                     child: PremiumCard(
@@ -186,10 +216,36 @@ class _LearningLanguageSelectionScreenState
                                               ],
                                             ),
                                           ),
-                                          const Icon(
-                                            Icons.chevron_right,
-                                            color: AppColors.textSecondary,
-                                          ),
+                                          if (available)
+                                            const Icon(
+                                              Icons.chevron_right,
+                                              color: AppColors.textSecondary,
+                                            )
+                                          else
+                                            Container(
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                    horizontal: AppSpacing.md,
+                                                    vertical: AppSpacing.xs,
+                                                  ),
+                                              decoration: BoxDecoration(
+                                                color: AppColors.secondary
+                                                    .withValues(alpha: 0.15),
+                                                borderRadius:
+                                                    BorderRadius.circular(100),
+                                              ),
+                                              child: Text(
+                                                l10n.languageComingSoonLabel,
+                                                style: AppTypography.caption
+                                                    .copyWith(
+                                                      color:
+                                                          AppColors.textPrimary,
+                                                      fontWeight:
+                                                          FontWeight.w600,
+                                                      fontSize: 12,
+                                                    ),
+                                              ),
+                                            ),
                                         ],
                                       ),
                                     ),

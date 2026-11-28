@@ -34,12 +34,15 @@ jobs:
 
       - run: flutter pub get
 
-      # No signing secrets configured yet, so this falls back to debug
-      # signing (see android/app/build.gradle.kts) — installable for
-      # sideload testing today, not yet suitable for Play Store upload.
+      # No signing secrets configured yet, so this APK is signed with the debug
+      # key: installable for sideload testing, not suitable for the Play Store.
+      # android/app/build.gradle.kts refuses that unless it is asked for, which
+      # the variable below does (it sets the Gradle property allowDebugSigning).
       - run: >
           flutter build apk --release
           --dart-define=API_BASE_URL=${{ github.event.inputs.api_base_url || 'https://api.ndaminkoaba.com/api' }}
+        env:
+          ORG_GRADLE_PROJECT_allowDebugSigning: "true"
 
       - uses: actions/upload-artifact@v4
         with:

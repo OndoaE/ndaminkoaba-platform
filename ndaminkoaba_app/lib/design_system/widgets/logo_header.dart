@@ -22,11 +22,14 @@ class LogoHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        Image.asset(
-          imagePath,
-          height: size,
-          width: size,
-          fit: BoxFit.contain,
+        // The artwork is a round medallion on a dark square; show the circle.
+        ClipOval(
+          child: Image.asset(
+            imagePath,
+            height: size,
+            width: size,
+            fit: BoxFit.cover,
+          ),
         ),
         const SizedBox(height: AppSpacing.lg),
         Text(
@@ -42,7 +45,7 @@ class LogoHeader extends StatelessWidget {
           subtitle,
           textAlign: TextAlign.center,
           style: AppTypography.caption.copyWith(
-            color: AppColors.secondary,
+            color: AppColors.goldText,
             fontWeight: FontWeight.w600,
           ),
         ),

@@ -3,49 +3,50 @@ import 'package:google_fonts/google_fonts.dart';
 
 import '../colors/app_colors.dart';
 
-/// Every style is bound to Poppins explicitly here (rather than relying on
-/// the ambient `Theme`'s `textTheme` to supply it) so headings render in the
-/// brand font even inside widgets that don't inherit the app's text theme —
-/// e.g. `Text(..., style: AppTypography.h2)` nested under a plain `Container`.
+/// Headings use Noto Serif and everything else Noto Sans: a calm editorial
+/// pairing from a family designed for broad character coverage, which matters
+/// for Ewondo letters such as ɛ, ɔ, ə, ŋ and their tone marks. Each style names
+/// its font explicitly so it also applies to widgets that do not inherit the
+/// app's text theme.
 class AppTypography {
   AppTypography._();
 
-  static final display = GoogleFonts.poppins(
+  static final display = GoogleFonts.notoSerif(
     fontSize: 36,
     fontWeight: FontWeight.bold,
     color: AppColors.textPrimary,
   );
 
-  static final h1 = GoogleFonts.poppins(
+  static final h1 = GoogleFonts.notoSerif(
     fontSize: 30,
     fontWeight: FontWeight.bold,
     color: AppColors.textPrimary,
   );
 
-  static final h2 = GoogleFonts.poppins(
+  static final h2 = GoogleFonts.notoSerif(
     fontSize: 24,
     fontWeight: FontWeight.w700,
     color: AppColors.textPrimary,
   );
 
-  static final title = GoogleFonts.poppins(
+  static final title = GoogleFonts.notoSans(
     fontSize: 18,
     fontWeight: FontWeight.w600,
     color: AppColors.textPrimary,
   );
 
-  static final body = GoogleFonts.poppins(
+  static final body = GoogleFonts.notoSans(
     fontSize: 16,
     color: AppColors.textPrimary,
   );
 
-  static final caption = GoogleFonts.poppins(
+  static final caption = GoogleFonts.notoSans(
     fontSize: 13,
     color: AppColors.textSecondary,
   );
 
   /// Reading typeface for lesson content prose — Andika (SIL International's
-  /// literacy-focused typeface) rather than the Poppins used everywhere
+  /// literacy-focused typeface) rather than the fonts used everywhere
   /// else, chosen specifically for its clarity with the extended Latin
   /// characters and diacritics used in African-language orthographies like
   /// Ewondo's. Paired with [lessonBodyStrong] for markdown-authored Ewondo
@@ -70,7 +71,7 @@ class AppTypography {
   /// Tabular-figure numerals for anything digits line up against — the
   /// daily-minutes ring's "6/10", pronunciation accuracy percentages, badge
   /// progress counts — so the digits don't jitter in width as they change.
-  static final numeric = GoogleFonts.poppins(
+  static final numeric = GoogleFonts.notoSans(
     fontSize: 22,
     fontWeight: FontWeight.w700,
     color: AppColors.textPrimary,

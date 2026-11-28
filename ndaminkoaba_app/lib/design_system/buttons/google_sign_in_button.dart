@@ -6,8 +6,8 @@ import 'package:google_sign_in/google_sign_in.dart';
 
 import '../../config/app_config.dart';
 import '../../features/auth/data/auth_service.dart';
+import '../../l10n/app_localizations.dart';
 import '../colors/app_colors.dart';
-import '../spacing/app_spacing.dart';
 import '../typography/app_typography.dart';
 import 'google_web_button_stub.dart'
     if (dart.library.js_interop) 'google_web_button_web.dart';
@@ -53,6 +53,7 @@ class GoogleSignInButton extends StatefulWidget {
 class _GoogleSignInButtonState extends State<GoogleSignInButton> {
   StreamSubscription<GoogleSignInAuthenticationEvent>? _subscription;
   bool _webReady = false;
+  bool _showHelp = false;
 
   @override
   void initState() {
@@ -133,6 +134,8 @@ class _GoogleSignInButtonState extends State<GoogleSignInButton> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+
     if (!AppConfig.googleSignInConfigured) {
       return OAuthButton(
         onPressed: () => widget.onError(OAuthNotConfiguredException('Google')),
@@ -160,19 +163,34 @@ class _GoogleSignInButtonState extends State<GoogleSignInButton> {
     // postMessage reaches us, so [_handleWebEvent]/[_handleWebStreamError]
     // never fire and the button silently appears to do nothing. There's no
     // way to detect that failure from this side of the iframe boundary, so
-    // this hint is shown proactively rather than in reaction to an error.
+    // help is always on offer, one tap away.
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        SizedBox(height: 44, child: renderGoogleWebButton()),
-        const SizedBox(height: AppSpacing.xs),
-        Text(
-          'Nothing happens when you tap it? Allow pop-ups for this site, or open this '
-          'page in your phone/browser (not inside WhatsApp or Messenger) — or just '
-          'sign in with email above.',
-          textAlign: TextAlign.center,
-          style: AppTypography.caption.copyWith(color: AppColors.textSecondary),
+        SizedBox(
+          height: 44,
+          child: renderGoogleWebButton(
+            Localizations.localeOf(context).languageCode,
+          ),
         ),
+        TextButton(
+          onPressed: () => setState(() => _showHelp = !_showHelp),
+          child: Text(
+            l10n.googleTroubleLink,
+            style: AppTypography.caption.copyWith(
+              color: AppColors.textSecondary,
+              fontSize: 13,
+            ),
+          ),
+        ),
+        if (_showHelp)
+          Text(
+            l10n.googleTroubleHelp,
+            textAlign: TextAlign.center,
+            style: AppTypography.caption.copyWith(
+              color: AppColors.textSecondary,
+            ),
+          ),
       ],
     );
   }
