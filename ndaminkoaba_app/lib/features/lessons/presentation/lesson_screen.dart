@@ -129,6 +129,15 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
     super.dispose();
   }
 
+  /// A request the lesson page can open without.
+  Future<T> _optional<T>(Future<T> request, T fallback) async {
+    try {
+      return await request;
+    } catch (_) {
+      return fallback;
+    }
+  }
+
   Future<void> loadLesson() async {
     setState(() {
       isLoading = true;
@@ -138,78 +147,70 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
     });
 
     try {
-      final fetchedLesson = await repository.getLessonById(widget.lessonId);
+      final fetchedUserId = await StorageService.getUserId();
 
-      List<Lesson> siblings = [fetchedLesson];
-      try {
-        siblings = await repository.getLessonsByModule(fetchedLesson.moduleId);
-        siblings.sort((a, b) => a.orderNumber.compareTo(b.orderNumber));
-      } catch (_) {
-        siblings = [fetchedLesson];
-      }
+      // Everything below is asked for at once. Only the neighbouring lessons
+      // wait for the lesson, which says which module to list.
+      final lessonRequest = repository.getLessonById(widget.lessonId);
+      final siblingsRequest = _optional<List<Lesson>?>(
+        lessonRequest.then(
+          (value) => repository.getLessonsByModule(value.moduleId),
+        ),
+        null,
+      );
+      final quizRequest = _optional<Quiz?>(
+        quizRepository.getQuizForLesson(widget.lessonId),
+        null,
+      );
+      final imagesRequest = _optional<List<LessonImage>>(
+        repository.getLessonImages(widget.lessonId),
+        [],
+      );
+      final vocabularyRequest = _optional<List<VocabularyWord>>(
+        vocabularyRepository.getVocabulary(lessonId: widget.lessonId),
+        [],
+      );
+      final courseRequest = _optional<CourseDetail?>(
+        courseRepository.getCourseDetail(widget.courseId),
+        null,
+      );
+      final bookmarkRequest = fetchedUserId == null
+          ? Future<String?>.value()
+          : _optional<String?>(
+              bookmarksRepository.findBookmarkId(
+                userId: fetchedUserId,
+                lessonId: widget.lessonId,
+              ),
+              null,
+            );
+      final completedRequest = fetchedUserId == null
+          ? Future<Set<String>?>.value()
+          : _optional<Set<String>?>(
+              progressRepository.getCompletedLessonIds(fetchedUserId),
+              null,
+            );
 
-      Quiz? fetchedQuiz;
-      try {
-        fetchedQuiz = await quizRepository.getQuizForLesson(widget.lessonId);
-      } catch (_) {
-        fetchedQuiz = null;
-      }
+      // Awaited first, so that a lesson that cannot be read reaches the
+      // offline copy without waiting for the other requests.
+      final fetchedLesson = await lessonRequest;
 
-      List<LessonImage> fetchedImages = [];
-      try {
-        fetchedImages = await repository.getLessonImages(widget.lessonId);
-      } catch (_) {
-        fetchedImages = [];
-      }
+      final siblings = await siblingsRequest ?? [fetchedLesson];
+      siblings.sort((a, b) => a.orderNumber.compareTo(b.orderNumber));
 
-      List<VocabularyWord> fetchedVocabulary = [];
-      try {
-        fetchedVocabulary = await vocabularyRepository.getVocabulary(
-          lessonId: widget.lessonId,
-        );
-      } catch (_) {
-        fetchedVocabulary = [];
-      }
+      final fetchedQuiz = await quizRequest;
+      final fetchedImages = await imagesRequest;
+      final fetchedVocabulary = await vocabularyRequest;
+      final fetchedCourseDetail = await courseRequest;
+      final fetchedBookmarkId = await bookmarkRequest;
+      final fetchedCompleted = await completedRequest;
 
-      CourseDetail? fetchedCourseDetail;
       String? moduleTitle;
       String? moduleFrenchTitle;
-      try {
-        fetchedCourseDetail = await courseRepository.getCourseDetail(
-          widget.courseId,
-        );
-        for (final module in fetchedCourseDetail.modules) {
-          if (module.lessons.any((l) => l.id == widget.lessonId)) {
-            moduleTitle = module.title;
-            moduleFrenchTitle = module.frenchTitle;
-            break;
-          }
-        }
-      } catch (_) {
-        fetchedCourseDetail = null;
-      }
-
-      final fetchedUserId = await StorageService.getUserId();
-      String? fetchedBookmarkId;
-      if (fetchedUserId != null) {
-        try {
-          fetchedBookmarkId = await bookmarksRepository.findBookmarkId(
-            userId: fetchedUserId,
-            lessonId: widget.lessonId,
-          );
-        } catch (_) {
-          fetchedBookmarkId = null;
-        }
-      }
-
-      Set<String>? fetchedCompleted;
-      if (fetchedUserId != null) {
-        try {
-          fetchedCompleted = await progressRepository.getCompletedLessonIds(
-            fetchedUserId,
-          );
-        } catch (_) {
-          fetchedCompleted = null;
+      for (final module in fetchedCourseDetail?.modules ?? const []) {
+        if (module.lessons.any((l) => l.id == widget.lessonId)) {
+          moduleTitle = module.title;
+          moduleFrenchTitle = module.frenchTitle;
+          break;
         }
       }
 
