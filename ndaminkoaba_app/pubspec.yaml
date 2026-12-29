@@ -58,7 +58,19 @@ flutter:
     - assets/images/
     - assets/icons/
     - assets/audio/
+    - assets/fonts/andika/OFL.txt
     - assets/lottie/
+
+  # Andika (SIL Global, SIL Open Font License 1.1) from
+  # software.sil.org/andika, bundled so lesson text renders offline.
+  fonts:
+    - family: Andika
+      fonts:
+        - asset: assets/fonts/andika/Andika-Regular.ttf
+        - asset: assets/fonts/andika/Andika-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/andika/Andika-Italic.ttf
+          style: italic
 
 flutter_launcher_icons:
   android: true

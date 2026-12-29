@@ -160,7 +160,12 @@ final appRouter = GoRouter(
         final courseId = state.pathParameters['courseId']!;
         final lessonId = state.pathParameters['lessonId']!;
 
-        return LessonScreen(courseId: courseId, lessonId: lessonId);
+        // The key makes moving to another lesson load it from scratch.
+        return LessonScreen(
+          key: ValueKey(lessonId),
+          courseId: courseId,
+          lessonId: lessonId,
+        );
       },
     ),
     GoRoute(

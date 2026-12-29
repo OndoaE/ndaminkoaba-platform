@@ -1,10 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../design_system/colors/app_colors.dart';
+import '../../design_system/motion/motion.dart';
+import '../../design_system/typography/app_typography.dart';
 
 /// Shared heritage palette and controls for learner and administrator routes.
 class AppTheme {
   AppTheme._();
+  static const _transition = CalmPageTransitionsBuilder(
+    FadeForwardsPageTransitionsBuilder(),
+  );
   static ThemeData get lightTheme {
     final rounded = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(18),
@@ -16,7 +21,9 @@ class AppTheme {
     return ThemeData(
       useMaterial3: true,
       scaffoldBackgroundColor: AppColors.background,
-      textTheme: GoogleFonts.notoSansTextTheme(),
+      textTheme: GoogleFonts.notoSansTextTheme().apply(
+        fontFamilyFallback: AppTypography.fallback,
+      ),
       colorScheme: ColorScheme.fromSeed(
         seedColor: AppColors.primary,
         primary: AppColors.primary,
@@ -172,11 +179,11 @@ class AppTheme {
       ),
       pageTransitionsTheme: const PageTransitionsTheme(
         builders: {
-          TargetPlatform.android: FadeForwardsPageTransitionsBuilder(),
-          TargetPlatform.iOS: FadeForwardsPageTransitionsBuilder(),
-          TargetPlatform.macOS: FadeForwardsPageTransitionsBuilder(),
-          TargetPlatform.windows: FadeForwardsPageTransitionsBuilder(),
-          TargetPlatform.linux: FadeForwardsPageTransitionsBuilder(),
+          TargetPlatform.android: _transition,
+          TargetPlatform.iOS: _transition,
+          TargetPlatform.macOS: _transition,
+          TargetPlatform.windows: _transition,
+          TargetPlatform.linux: _transition,
         },
       ),
     );

@@ -24,6 +24,7 @@ import '../../offline/data/offline_course_repository.dart';
 import '../../progress/data/progress_repository.dart';
 import '../data/course_repository.dart';
 import '../data/enrollment_repository.dart';
+import '../domain/lesson_order.dart';
 import '../domain/models/course_detail.dart';
 import '../../../design_system/widgets/nda_page_background.dart';
 
@@ -369,22 +370,10 @@ class _CourseDetailScreenState extends ConsumerState<CourseDetailScreen> {
 
             final sortedModules = [...currentCourse.modules]
               ..sort((a, b) => a.orderNumber.compareTo(b.orderNumber));
-            final orderedLessons = sortedModules.expand((module) {
-              final lessons = [...module.lessons]
-                ..sort((a, b) => a.orderNumber.compareTo(b.orderNumber));
-              return lessons;
-            }).toList();
-
-            // A lesson is locked until the one immediately before it in
-            // course order is finished — a single continuous chain across
-            // module boundaries, independent of the per-module "Lesson N"
-            // display numbering.
-            final lockedLessonIds = <String>{};
-            for (var i = 1; i < orderedLessons.length; i++) {
-              if (!completedLessonIds.contains(orderedLessons[i - 1].id)) {
-                lockedLessonIds.add(orderedLessons[i].id);
-              }
-            }
+            final lockedLessons = lockedLessonIds(
+              currentCourse,
+              completedLessonIds,
+            );
 
             final totalLessons = currentCourse.lessonCount;
             final doneCount = currentCourse.modules
@@ -543,7 +532,7 @@ class _CourseDetailScreenState extends ConsumerState<CourseDetailScreen> {
                       courseId: widget.courseId,
                       module: module,
                       completedLessonIds: completedLessonIds,
-                      lockedLessonIds: lockedLessonIds,
+                      lockedLessonIds: lockedLessons,
                       isFrench: isFrench,
                     ),
                   ),

@@ -6,7 +6,7 @@ import '../typography/app_typography.dart';
 
 /// One reading style for lesson text, on the lesson screen and in the admin
 /// preview: serif headings, the literacy typeface for text, and calm tables.
-MarkdownStyleSheet lessonTextStyle() {
+MarkdownStyleSheet lessonTextStyle({bool wideTables = false}) {
   TextStyle heading(double size) =>
       AppTypography.h2.copyWith(color: AppColors.deep, fontSize: size);
 
@@ -25,7 +25,19 @@ MarkdownStyleSheet lessonTextStyle() {
     ),
     tableBody: AppTypography.lessonBody.copyWith(fontSize: 15, height: 1.4),
     tableHeadAlign: TextAlign.left,
-    tableColumnWidth: const FlexColumnWidth(),
+    // A chart with many columns keeps its width and scrolls sideways inside
+    // the page; a narrow table fills the line.
+    tableColumnWidth: wideTables
+        ? const IntrinsicColumnWidth()
+        : const FlexColumnWidth(),
+    blockquotePadding: const EdgeInsets.all(12),
+    blockquoteDecoration: BoxDecoration(
+      color: AppColors.cardAlt,
+      borderRadius: BorderRadius.circular(12),
+    ),
+    horizontalRuleDecoration: const BoxDecoration(
+      border: Border(top: BorderSide(color: AppColors.divider, width: 1.5)),
+    ),
     tableCellsPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
     tableBorder: TableBorder.all(
       color: AppColors.divider,
@@ -33,3 +45,14 @@ MarkdownStyleSheet lessonTextStyle() {
     ),
   );
 }
+
+/// Whether any table in [text] has more than four columns.
+bool hasWideTable(String text) => text
+    .split('\n')
+    .map((line) => line.trim())
+    .any(
+      (line) =>
+          line.startsWith('|') &&
+          line.endsWith('|') &&
+          '|'.allMatches(line).length > 5,
+    );

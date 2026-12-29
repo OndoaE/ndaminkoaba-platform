@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:shimmer/shimmer.dart';
 
 import '../colors/app_colors.dart';
+import '../motion/motion.dart';
 import '../radius/app_radius.dart';
 import '../spacing/app_spacing.dart';
 
@@ -15,25 +16,28 @@ class ShimmerListLoader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Shimmer.fromColors(
-      baseColor: AppColors.divider,
-      highlightColor: Colors.white,
-      child: Column(
-        children: List.generate(
-          itemCount,
-          (index) => Padding(
-            padding: const EdgeInsets.only(bottom: AppSpacing.md),
-            child: Container(
-              height: itemHeight,
-              width: double.infinity,
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: AppRadius.large,
-              ),
+    final placeholders = Column(
+      children: List.generate(
+        itemCount,
+        (index) => Padding(
+          padding: const EdgeInsets.only(bottom: AppSpacing.md),
+          child: Container(
+            height: itemHeight,
+            width: double.infinity,
+            decoration: BoxDecoration(
+              color: reduceMotion(context) ? AppColors.divider : Colors.white,
+              borderRadius: AppRadius.large,
             ),
           ),
         ),
       ),
+    );
+
+    if (reduceMotion(context)) return placeholders;
+    return Shimmer.fromColors(
+      baseColor: AppColors.divider,
+      highlightColor: Colors.white,
+      child: placeholders,
     );
   }
 }
