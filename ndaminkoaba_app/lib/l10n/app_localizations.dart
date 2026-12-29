@@ -7987,6 +7987,120 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t score that attempt.'**
   String get scoringFailedFallback;
+
+  /// No description provided for @lessonViewReadLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Lesson'**
+  String get lessonViewReadLabel;
+
+  /// No description provided for @lessonViewCardsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cards'**
+  String get lessonViewCardsLabel;
+
+  /// No description provided for @lessonViewPracticeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Practice'**
+  String get lessonViewPracticeLabel;
+
+  /// No description provided for @lessonPositionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Lesson {current} of {total}'**
+  String lessonPositionLabel(int current, int total);
+
+  /// No description provided for @lessonModuleProgressLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} completed in this module'**
+  String lessonModuleProgressLabel(int done, int total);
+
+  /// No description provided for @lessonOutlineTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Course outline'**
+  String get lessonOutlineTitle;
+
+  /// No description provided for @lessonCurrentState.
+  ///
+  /// In en, this message translates to:
+  /// **'Current lesson'**
+  String get lessonCurrentState;
+
+  /// No description provided for @lessonLockedState.
+  ///
+  /// In en, this message translates to:
+  /// **'Locked'**
+  String get lessonLockedState;
+
+  /// No description provided for @lessonDoneState.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get lessonDoneState;
+
+  /// No description provided for @lessonAudioPlayLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Play lesson audio'**
+  String get lessonAudioPlayLabel;
+
+  /// No description provided for @cardsSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search this lesson'**
+  String get cardsSearchHint;
+
+  /// No description provided for @cardsNoMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'No card matches your search.'**
+  String get cardsNoMatch;
+
+  /// No description provided for @cardsGridModeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Grid'**
+  String get cardsGridModeLabel;
+
+  /// No description provided for @cardsFocusModeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'One at a time'**
+  String get cardsFocusModeLabel;
+
+  /// No description provided for @cardPositionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{current} of {total}'**
+  String cardPositionLabel(int current, int total);
+
+  /// No description provided for @cardPreviousTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous card'**
+  String get cardPreviousTooltip;
+
+  /// No description provided for @cardNextTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Next card'**
+  String get cardNextTooltip;
+
+  /// No description provided for @bookmarkAddTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Save this lesson'**
+  String get bookmarkAddTooltip;
+
+  /// No description provided for @bookmarkRemoveTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from saved lessons'**
+  String get bookmarkRemoveTooltip;
 }
 
 class _AppLocalizationsDelegate

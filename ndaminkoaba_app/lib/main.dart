@@ -19,6 +19,14 @@ import 'routes/app_router.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
+  // The bundled lesson typeface's licence, listed with the other licences.
+  LicenseRegistry.addLicense(() async* {
+    yield LicenseEntryWithLineBreaks(
+      ['Andika'],
+      await rootBundle.loadString('assets/fonts/andika/OFL.txt'),
+    );
+  });
+
   // Clean web addresses (app.ndaminkoaba.com/dashboard) instead of the default
   // hash form (/#/dashboard). Hosting rewrites every path to index.html. No-op
   // on mobile.

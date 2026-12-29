@@ -11,39 +11,48 @@ import '../colors/app_colors.dart';
 class AppTypography {
   AppTypography._();
 
-  static final display = GoogleFonts.notoSerif(
+  /// Andika, shipped inside the app so lesson text reads the same offline.
+  static const lessonFontFamily = 'Andika';
+
+  /// Used wherever a downloaded font lacks a letter or has not arrived.
+  static const fallback = [lessonFontFamily];
+
+  static TextStyle _withFallback(TextStyle style) =>
+      style.copyWith(fontFamilyFallback: fallback);
+
+  static final display = _withFallback(GoogleFonts.notoSerif(
     fontSize: 36,
     fontWeight: FontWeight.bold,
     color: AppColors.textPrimary,
-  );
+  ));
 
-  static final h1 = GoogleFonts.notoSerif(
+  static final h1 = _withFallback(GoogleFonts.notoSerif(
     fontSize: 30,
     fontWeight: FontWeight.bold,
     color: AppColors.textPrimary,
-  );
+  ));
 
-  static final h2 = GoogleFonts.notoSerif(
+  static final h2 = _withFallback(GoogleFonts.notoSerif(
     fontSize: 24,
     fontWeight: FontWeight.w700,
     color: AppColors.textPrimary,
-  );
+  ));
 
-  static final title = GoogleFonts.notoSans(
+  static final title = _withFallback(GoogleFonts.notoSans(
     fontSize: 18,
     fontWeight: FontWeight.w600,
     color: AppColors.textPrimary,
-  );
+  ));
 
-  static final body = GoogleFonts.notoSans(
+  static final body = _withFallback(GoogleFonts.notoSans(
     fontSize: 16,
     color: AppColors.textPrimary,
-  );
+  ));
 
-  static final caption = GoogleFonts.notoSans(
+  static final caption = _withFallback(GoogleFonts.notoSans(
     fontSize: 13,
     color: AppColors.textSecondary,
-  );
+  ));
 
   /// Reading typeface for lesson content prose — Andika (SIL International's
   /// literacy-focused typeface) rather than the fonts used everywhere
@@ -51,7 +60,8 @@ class AppTypography {
   /// characters and diacritics used in African-language orthographies like
   /// Ewondo's. Paired with [lessonBodyStrong] for markdown-authored Ewondo
   /// words within the text.
-  static final lessonBody = GoogleFonts.andika(
+  static const lessonBody = TextStyle(
+    fontFamily: lessonFontFamily,
     fontSize: 17,
     height: 1.6,
     color: AppColors.textPrimary,
@@ -61,7 +71,8 @@ class AppTypography {
   /// style markdown's `**word**` emphasis renders as, so an Ewondo word
   /// stands out as unmistakably bold *and* on-brand, not just heavier black
   /// text.
-  static final lessonBodyStrong = GoogleFonts.andika(
+  static const lessonBodyStrong = TextStyle(
+    fontFamily: lessonFontFamily,
     fontSize: 17,
     height: 1.6,
     fontWeight: FontWeight.w700,
@@ -71,10 +82,10 @@ class AppTypography {
   /// Tabular-figure numerals for anything digits line up against — the
   /// daily-minutes ring's "6/10", pronunciation accuracy percentages, badge
   /// progress counts — so the digits don't jitter in width as they change.
-  static final numeric = GoogleFonts.notoSans(
+  static final numeric = _withFallback(GoogleFonts.notoSans(
     fontSize: 22,
     fontWeight: FontWeight.w700,
     color: AppColors.textPrimary,
     fontFeatures: const [FontFeature.tabularFigures()],
-  );
+  ));
 }

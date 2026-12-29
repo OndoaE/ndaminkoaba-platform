@@ -4422,4 +4422,67 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get scoringFailedFallback => 'Couldn\'t score that attempt.';
+
+  @override
+  String get lessonViewReadLabel => 'Lesson';
+
+  @override
+  String get lessonViewCardsLabel => 'Cards';
+
+  @override
+  String get lessonViewPracticeLabel => 'Practice';
+
+  @override
+  String lessonPositionLabel(int current, int total) {
+    return 'Lesson $current of $total';
+  }
+
+  @override
+  String lessonModuleProgressLabel(int done, int total) {
+    return '$done of $total completed in this module';
+  }
+
+  @override
+  String get lessonOutlineTitle => 'Course outline';
+
+  @override
+  String get lessonCurrentState => 'Current lesson';
+
+  @override
+  String get lessonLockedState => 'Locked';
+
+  @override
+  String get lessonDoneState => 'Completed';
+
+  @override
+  String get lessonAudioPlayLabel => 'Play lesson audio';
+
+  @override
+  String get cardsSearchHint => 'Search this lesson';
+
+  @override
+  String get cardsNoMatch => 'No card matches your search.';
+
+  @override
+  String get cardsGridModeLabel => 'Grid';
+
+  @override
+  String get cardsFocusModeLabel => 'One at a time';
+
+  @override
+  String cardPositionLabel(int current, int total) {
+    return '$current of $total';
+  }
+
+  @override
+  String get cardPreviousTooltip => 'Previous card';
+
+  @override
+  String get cardNextTooltip => 'Next card';
+
+  @override
+  String get bookmarkAddTooltip => 'Save this lesson';
+
+  @override
+  String get bookmarkRemoveTooltip => 'Remove from saved lessons';
 }

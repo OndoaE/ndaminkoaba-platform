@@ -4539,4 +4539,67 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get scoringFailedFallback => 'Impossible d\'évaluer cet essai.';
+
+  @override
+  String get lessonViewReadLabel => 'Leçon';
+
+  @override
+  String get lessonViewCardsLabel => 'Cartes';
+
+  @override
+  String get lessonViewPracticeLabel => 'Pratique';
+
+  @override
+  String lessonPositionLabel(int current, int total) {
+    return 'Leçon $current sur $total';
+  }
+
+  @override
+  String lessonModuleProgressLabel(int done, int total) {
+    return '$done sur $total terminées dans ce module';
+  }
+
+  @override
+  String get lessonOutlineTitle => 'Plan du cours';
+
+  @override
+  String get lessonCurrentState => 'Leçon en cours';
+
+  @override
+  String get lessonLockedState => 'Verrouillée';
+
+  @override
+  String get lessonDoneState => 'Terminée';
+
+  @override
+  String get lessonAudioPlayLabel => 'Écouter la leçon';
+
+  @override
+  String get cardsSearchHint => 'Rechercher dans cette leçon';
+
+  @override
+  String get cardsNoMatch => 'Aucune carte ne correspond à votre recherche.';
+
+  @override
+  String get cardsGridModeLabel => 'Grille';
+
+  @override
+  String get cardsFocusModeLabel => 'Une à une';
+
+  @override
+  String cardPositionLabel(int current, int total) {
+    return '$current sur $total';
+  }
+
+  @override
+  String get cardPreviousTooltip => 'Carte précédente';
+
+  @override
+  String get cardNextTooltip => 'Carte suivante';
+
+  @override
+  String get bookmarkAddTooltip => 'Enregistrer cette leçon';
+
+  @override
+  String get bookmarkRemoveTooltip => 'Retirer des leçons enregistrées';
 }
