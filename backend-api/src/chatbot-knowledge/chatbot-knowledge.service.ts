@@ -364,14 +364,13 @@ export class ChatbotKnowledgeService {
   // smaller ones instead) ----------
 
   async getKnowledgeBase() {
-    const [lessons, vocabulary, books, syllabary, bibleVerses] = await Promise.all([
+    // Books and Bible verses are deliberately absent: see the controller.
+    const [lessons, vocabulary, syllabary] = await Promise.all([
       this.getLessons(),
       this.getVocabulary(),
-      this.getBooks(),
       this.getSyllabary(),
-      this.getBibleVerses(),
     ]);
-    const content = { lessons, vocabulary, books, syllabary, bibleVerses };
+    const content = { lessons, vocabulary, syllabary };
 
     return {
       ...this.getOverview(),
@@ -379,24 +378,20 @@ export class ChatbotKnowledgeService {
       counts: {
         lessons: lessons.length,
         vocabulary: vocabulary.length,
-        books: books.length,
         syllabaryEntries: syllabary.length,
-        bibleVerses: bibleVerses.length,
       },
       lastSyncedAt: new Date().toISOString(),
     };
   }
 
   async getKnowledgeBaseAsCsv(): Promise<string> {
-    const [overview, lessons, vocabulary, books, syllabary, bible] = await Promise.all([
+    const [overview, lessons, vocabulary, syllabary] = await Promise.all([
       this.getOverviewRows(),
       this.getLessonRows(),
       this.getVocabularyRows(),
-      this.getBookRows(),
       this.getSyllabaryRows(),
-      this.getBibleRows(),
     ]);
-    return toCsv([...overview, ...lessons, ...vocabulary, ...books, ...syllabary, ...bible]);
+    return toCsv([...overview, ...lessons, ...vocabulary, ...syllabary]);
   }
 
   // ---------- Per-section CSV builders (small, single-purpose files) ----------

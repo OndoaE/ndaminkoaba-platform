@@ -1,11 +1,14 @@
-import { Controller, Get, Res } from '@nestjs/common';
+import { applyDecorators, Controller, Get, Res, UseGuards } from '@nestjs/common';
+import { UserRole } from '@prisma/client';
 import type { Response } from 'express';
 
+import { Roles } from '../auth/decorators/roles/roles.decorator';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth/jwt-auth.guard';
+import { RolesGuard } from '../auth/guards/roles/roles.guard';
 import { ChatbotKnowledgeService } from './chatbot-knowledge.service';
 
-/// Public, unauthenticated content describing the platform (features,
-/// platforms, FAQ) plus its real content (lessons, vocabulary, books, the
-/// syllabary, and Bible verses), meant to be pointed at by a third-party
+/// Content describing the platform (features, platforms, FAQ) plus its
+/// real content (lessons, vocabulary, the syllabary), meant to be pointed at by a third-party
 /// chatbot widget's "sync from URL" feature -- e.g. on a separate
 /// marketing/download site. Re-fetching any route IS the resync
 /// mechanism; there is nothing else to trigger.
@@ -18,14 +21,18 @@ import { ChatbotKnowledgeService } from './chatbot-knowledge.service';
 /// envelope, and a CSV route in particular would otherwise have its
 /// whole body re-encoded as a JSON string instead of served as real CSV.
 ///
-/// The combined `/` and `/csv` routes bundle EVERYTHING in one response
-/// (~2MB) -- some third-party chatbot "sync from URL" tools silently
-/// truncate a large source, which would drop Books/Bible since they are
-/// appended last. The per-section routes below exist so a sync tool can
-/// be pointed at several much smaller sources instead (e.g. one URL just
-/// for Books, one just for Bible), sidestepping any such limit entirely
-/// and making it possible to verify each content type ingests correctly
-/// on its own.
+/// Books and Bible verses are NOT public here. No right to redistribute
+/// them in bulk is recorded, so their routes are for administrators only and
+/// the combined routes leave them out. Lift this only once a licence or the
+/// authors' permission is on file.
+///
+/// The combined `/` and `/csv` routes bundle everything public in one
+/// response. Some third-party "sync from URL" tools silently truncate a large
+/// source, so the per-section routes below let one be pointed at several
+/// smaller sources instead.
+const AdminOnly = () =>
+  applyDecorators(UseGuards(JwtAuthGuard, RolesGuard), Roles(UserRole.ADMIN));
+
 @Controller('chatbot-knowledge')
 export class ChatbotKnowledgeController {
   constructor(private readonly chatbotKnowledgeService: ChatbotKnowledgeService) {}
@@ -80,12 +87,14 @@ export class ChatbotKnowledgeController {
   }
 
   @Get('books')
+  @AdminOnly()
   async getBooks(@Res() res: Response) {
     const books = await this.chatbotKnowledgeService.getBooks();
     res.type('application/json').send({ books, count: books.length });
   }
 
   @Get('books/csv')
+  @AdminOnly()
   async getBooksCsv(@Res() res: Response) {
     const csv = await this.chatbotKnowledgeService.getBooksCsv();
     res.type('text/csv; charset=utf-8').send(csv);
@@ -104,12 +113,14 @@ export class ChatbotKnowledgeController {
   }
 
   @Get('bible')
+  @AdminOnly()
   async getBible(@Res() res: Response) {
     const bibleVerses = await this.chatbotKnowledgeService.getBibleVerses();
     res.type('application/json').send({ bibleVerses, count: bibleVerses.length });
   }
 
   @Get('bible/csv')
+  @AdminOnly()
   async getBibleCsv(@Res() res: Response) {
     const csv = await this.chatbotKnowledgeService.getBibleCsv();
     res.type('text/csv; charset=utf-8').send(csv);
