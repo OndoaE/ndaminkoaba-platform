@@ -4634,6 +4634,24 @@ abstract class AppLocalizations {
   /// **'You\'re offline — connect to the internet to take this quiz.'**
   String get quizRequiresConnectivityMessage;
 
+  /// No description provided for @quizBeingPreparedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The quiz for this lesson is being prepared. You can keep learning.'**
+  String get quizBeingPreparedMessage;
+
+  /// No description provided for @quizNotAvailableTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Quiz not available yet'**
+  String get quizNotAvailableTitle;
+
+  /// No description provided for @backToLessonButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to the lesson'**
+  String get backToLessonButton;
+
   /// No description provided for @lessonNumberLabel.
   ///
   /// In en, this message translates to:

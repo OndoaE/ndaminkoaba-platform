@@ -2599,6 +2599,16 @@ class AppLocalizationsEn extends AppLocalizations {
       'You\'re offline — connect to the internet to take this quiz.';
 
   @override
+  String get quizBeingPreparedMessage =>
+      'The quiz for this lesson is being prepared. You can keep learning.';
+
+  @override
+  String get quizNotAvailableTitle => 'Quiz not available yet';
+
+  @override
+  String get backToLessonButton => 'Back to the lesson';
+
+  @override
   String lessonNumberLabel(int number) {
     return 'Lesson $number';
   }

@@ -70,6 +70,11 @@ class Quiz {
     required this.questions,
   });
 
+  /// Whether the quiz can be taken: it has questions, and every one of them
+  /// can be answered.
+  bool get isReady =>
+      questions.isNotEmpty && questions.every((q) => q.choices.isNotEmpty);
+
   factory Quiz.fromJson(Map<String, dynamic> json) {
     return Quiz(
       id: json['id'] ?? '',

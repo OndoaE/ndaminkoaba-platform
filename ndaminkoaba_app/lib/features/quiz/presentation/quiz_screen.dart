@@ -191,6 +191,26 @@ class _QuizScreenState extends ConsumerState<QuizScreen> {
               );
             }
 
+            if (!currentQuiz.isReady) {
+              return Padding(
+                padding: const EdgeInsets.all(AppSpacing.xl),
+                child: EmptyState(
+                  icon: Icons.hourglass_empty,
+                  title: l10n.quizNotAvailableTitle,
+                  message: l10n.quizBeingPreparedMessage,
+                  action: PrimaryButton(
+                    label: l10n.backToLessonButton,
+                    onPressed: () => context.canPop()
+                        ? context.pop()
+                        : context.go(
+                            '/courses/${widget.courseId}'
+                            '/lessons/${widget.lessonId}',
+                          ),
+                  ),
+                ),
+              );
+            }
+
             if (result != null) {
               return _QuizResultView(
                 quiz: currentQuiz,
