@@ -479,8 +479,12 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
         ? null
         : siblingLessons.where((l) => completed.contains(l.id)).length;
     final cards = LessonCards.parse(formatLessonText(content));
-    final hasPractice =
-        vocabulary.isNotEmpty || (quiz?.questions.isNotEmpty ?? false);
+    // A quiz that cannot be taken is announced, not offered, and does not hold
+    // the learner back. Nothing is recorded as passed, so a certificate still
+    // waits for it.
+    final readyQuiz = (quiz?.isReady ?? false) ? quiz : null;
+    final quizPreparing = quiz != null && readyQuiz == null;
+    final hasPractice = vocabulary.isNotEmpty || readyQuiz != null;
 
     final breadcrumb = [
       if (course != null)
@@ -583,20 +587,22 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
           onPrevious: hasPreviousLesson
               ? () => _goToLesson(siblingLessons[currentIndex - 1].id)
               : null,
-          primaryLabel: quiz != null
+          primaryLabel: readyQuiz != null
               ? l10n.takeQuizButton
               : hasNextLesson
               ? l10n.nextLessonButton
               : l10n.finishLessonButton,
-          primaryIcon: quiz != null
+          primaryIcon: readyQuiz != null
               ? Icons.quiz
               : hasNextLesson
               ? Icons.arrow_forward
               : Icons.check_circle,
-          note: quiz != null && isOfflineFallback
+          note: quizPreparing
+              ? l10n.quizBeingPreparedMessage
+              : readyQuiz != null && isOfflineFallback
               ? l10n.quizRequiresConnectivityMessage
               : null,
-          onPrimary: quiz == null
+          onPrimary: readyQuiz == null
               ? _completeAndAdvance
               : isOfflineFallback
               ? null
@@ -642,7 +648,7 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
   /// lesson's linked words and quiz support.
   Widget _practice(AppLocalizations l10n, bool isFrench, Lesson currentLesson) {
     final primaryWord = vocabulary.isNotEmpty ? vocabulary.first : null;
-    final firstQuestion = quiz?.questions.isNotEmpty == true
+    final firstQuestion = (quiz?.isReady ?? false)
         ? quiz!.questions.first
         : null;
     final hasAudio = (primaryWord?.audioUrl ?? '').isNotEmpty;

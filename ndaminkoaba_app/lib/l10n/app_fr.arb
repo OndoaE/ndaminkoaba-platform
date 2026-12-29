@@ -887,6 +887,9 @@
   "downloadFailedMessage": "Impossible de télécharger le cours. Vérifiez votre connexion et réessayez.",
   "downloadCompleteMessage": "Cours téléchargé — disponible hors ligne.",
   "quizRequiresConnectivityMessage": "Vous êtes hors ligne — connectez-vous à Internet pour passer ce quiz.",
+  "quizBeingPreparedMessage": "Le quiz de cette leçon est en cours de préparation. Vous pouvez continuer à apprendre.",
+  "quizNotAvailableTitle": "Quiz pas encore disponible",
+  "backToLessonButton": "Retour à la leçon",
 
   "lessonNumberLabel": "Leçon {number}",
   "lessonNoContent": "Aucun contenu disponible pour cette leçon pour le moment.",

@@ -2674,6 +2674,16 @@ class AppLocalizationsFr extends AppLocalizations {
       'Vous êtes hors ligne — connectez-vous à Internet pour passer ce quiz.';
 
   @override
+  String get quizBeingPreparedMessage =>
+      'Le quiz de cette leçon est en cours de préparation. Vous pouvez continuer à apprendre.';
+
+  @override
+  String get quizNotAvailableTitle => 'Quiz pas encore disponible';
+
+  @override
+  String get backToLessonButton => 'Retour à la leçon';
+
+  @override
   String lessonNumberLabel(int number) {
     return 'Leçon $number';
   }

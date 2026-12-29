@@ -912,6 +912,9 @@
   "downloadFailedMessage": "Couldn't download the course. Check your connection and try again.",
   "downloadCompleteMessage": "Course downloaded — available offline now.",
   "quizRequiresConnectivityMessage": "You're offline — connect to the internet to take this quiz.",
+  "quizBeingPreparedMessage": "The quiz for this lesson is being prepared. You can keep learning.",
+  "quizNotAvailableTitle": "Quiz not available yet",
+  "backToLessonButton": "Back to the lesson",
 
   "lessonNumberLabel": "Lesson {number}",
   "@lessonNumberLabel": {
